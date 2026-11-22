@@ -7,8 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  smoke:
-    name: Smoke tests
+  test:
+    name: Test Suite & Verification
     runs-on: ubuntu-latest
 
     steps:
@@ -40,11 +40,16 @@ jobs:
             server/sandbox_manager.py \
             server/qemu_launcher.py \
             server/build_desktop.py \
+            engine/rpg_engine.py \
+            engine/challenge_spell_bridge.py \
             scripts/full_stack_smoke.py \
             scripts/first_portal_smoke.py
 
       - name: Whitespace check
         run: git diff --check
+
+      - name: Unified Test Suite (Unit Tests, Isolation, Honesty, JS Harnesses)
+        run: ./launch.sh --test
 
       - name: Full-stack smoke
         run: python scripts/full_stack_smoke.py

@@ -1,38 +1,97 @@
-# The Sacred Tech
+# The Sacred Tech (ult)
 
-An educational browser JRPG that uses programming challenges, shell commands, SQL, and systems concepts as progression mechanics.
+[![CI](https://github.com/Ethan-da-Tech-Wizard/ult/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/ult/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Engine: Canvas 2D + WebAudio](https://img.shields.io/badge/Engine-Canvas%202D%20%2B%20WebAudio-orange.svg)](#architecture)
+[![Sandbox: Sovereign & Controlled](https://img.shields.io/badge/Sandbox-Sovereign%20%26%20Isolated-green.svg)](#sovereign-sandbox--service-control)
 
-**Status:** Educational game prototype  
-**Built with:** Python, FastAPI, browser JavaScript
+> **"The Source Code is the Realm; Your Commands are the Spells."**
 
-[Project guide](docs/PROJECT_GUIDE.md) · [Every file explained](docs/FILE_GUIDE.md) · [Licenses and dependencies](docs/LICENSE_REVIEW.md)
+**The Sacred Tech** is an authentic 8-bit retro JRPG celebrating computer science, operating systems internals, networking protocols, and systems administration. Players journey through the digital realm as a party of system processes, casting Shell, SQL, and HolyC spells to restore balance to the corrupted kernel.
 
-## Start here
+---
 
-- [PROJECT_NOTES.md](PROJECT_NOTES.md) — Preserved detailed setup, usage, architecture, and development notes from the earlier README.
-- [scripts/run_dev.sh](scripts/run_dev.sh) — Command-line automation for run dev; review prerequisites and side effects before executing.
-- [requirements.txt](requirements.txt) — Python dependency requirements and optional dependency groups; install with the project’s documented interpreter and environment.
+## 🗡️ Features & Game Mechanics
 
-[Detailed setup, usage, and development notes](PROJECT_NOTES.md) preserve the previous project documentation.
+### 1. Authentic 8-Bit Turn-Based Combat (NES-Style)
+- **Mathematical Integrity:** Pure cleanroom mathematical implementation inspired by the golden era of 8-bit turn-based JRPGs. 0 proprietary assets, names, or code from commercial publishers.
+- **Party Dynamics:** 4-member party operating in dynamic speed-based initiative order.
+- **Integer Combat Formulas:** Deterministic damage calculation with hit percentage checks, critical hit chances, physical armor absorption, front/back row damage mitigation, and element affinities (`weak` 150%, `resist` 50%, `immune` 0%).
+- **Aptitude-Tiered Spell Charges:** Classic slot-based magic charges (Levels 1–8) with distinct class growth curves (`full`, `half`, `third`).
+- **Deterministic Simulation:** Powered by a 32-bit `mulberry32` PRNG engine enabling repeatable replays, golden battle test vectors, and speedrun verification.
 
-## Repository layout
+### 2. Challenge-as-Spell Casting Engine
+- In-game terminal challenges (Linux bash commands, SQL relational queries, and systems programming) directly fuel combat abilities.
+- **Casting Quality Multiplier ($q$):**
+  - **$q = 100$ (Flawless Invocation):** Full spell damage and status affliction.
+  - **$q < 100$ (Degraded Cast):** Partial potency on edge cases or slow execution.
+  - **$q = 0$ (Spell Fizzle):** Syntax or runtime errors cause spells to misfire.
 
-| Path | Role |
-| --- | --- |
-| [.github/](.github/) | GitHub workflow and contributor configuration (2 tracked entries). |
-| [build/](build/) | Build definitions or checked-in build support (13 tracked entries). |
-| [client/](client/) | Project-specific client components (6 tracked entries). |
-| [docs/](docs/) | Project documentation, decisions, and reference material (5 tracked entries). |
-| [sandbox/](sandbox/) | Project-specific sandbox components (23 tracked entries). |
-| [save_data/](save_data/) | Project-specific save data components (2 tracked entries). |
-| [scripts/](scripts/) | Build, launch, maintenance, and verification commands (5 tracked entries). |
-| [server/](server/) | Project-specific server components (4 tracked entries). |
-| [setup/](setup/) | Project-specific setup components (6 tracked entries). |
+### 3. Audio & Visual Authenticity
+- **WebAudio Chiptune Engine:** Zero external audio sample files. All background tracks, fanfares, and sound effects are generated in real-time via Web Audio API oscillators (square wave, triangle wave, and white noise bursts).
+- **Pixel-Perfect Canvas 2D:** Internal integer coordinate buffer with `image-rendering: pixelated` scaling. Zero subpixel float jitter.
 
-## Scope and current limits
+---
 
-Optional container and terminal integrations have a larger trust boundary than the basic browser game. Read the documented tiers before enabling them. The root checkout is the standalone application. A historical nested checkout is retained separately and is excluded from the tracked application.
+## 🛡️ Sovereign Sandbox & Service Control
 
-## License
+For advanced in-game systems programming challenges involving HolyC and TempleOS:
+- **Default OFF:** Sandboxed runners and VM bridges are disabled by default and require explicit local authorization.
+- **Network Containment:** Strictly bound to loopback `127.0.0.1:7421`. Child processes run with `PrivateNetwork=yes` / `deny network*`.
+- **System Service Units:**
+  - **Linux:** `/etc/systemd/system/ult-holyc-runner.service` (`ConditionPathExists=!/var/lib/ult/STOP`, `CPUQuota=50%`, `MemoryMax=256M`, `TasksMax=64`, `ProtectSystem=strict`, `NoNewPrivileges=yes`).
+  - **macOS:** `~/Library/LaunchAgents/org.twu.ult.holyc.plist` (monitors `~/.ult/STOP`, process and CPU limits).
+- **Offline Break-Glass Rollback Protocol:**
+  ```bash
+  # Instantly engages STOP latch, terminates runners, unloads services:
+  ./setup/service/ult_holyc_ctl.sh breakglass
+  ```
 
-Original project code retains **MIT** terms in [LICENSE](LICENSE). Third-party libraries, media, data, models, and tools retain their own terms. See the [license review](docs/LICENSE_REVIEW.md) and [dependency inventory](docs/DEPENDENCIES.csv).
+---
+
+## 🚀 Quickstart
+
+### Instant Play / Local Server
+To launch the game server and open the browser viewport:
+```bash
+./launch.sh
+```
+*Note: If `fastapi` and `uvicorn` are not present, `launch.sh` automatically starts a zero-dependency local web server so the full game client, audio, dialogue, and canvas maps can be explored immediately.*
+
+### Running the Test Suites
+Run all Python unit tests, the golden battle verifier, simulation playthroughs, and headless JavaScript test harnesses:
+```bash
+./launch.sh --test
+```
+
+---
+
+## 📂 Repository Layout
+
+```
+.
+├── client/                 # Browser JRPG viewport (HTML5 Canvas 2D, WebAudio synth, UI)
+├── data/                   # Authored game data (classes, monsters, skills, items, shops, Tiled maps)
+│   ├── maps/               # Tiled JSON maps (.tmj) and tilesets (.tsj)
+│   ├── schemas/            # JSON Schema definitions for game content
+│   └── golden_battle_001.* # Bit-for-bit deterministic battle reference spec and log
+├── docs/                   # Specifications, architecture decisions, and audit reports
+│   └── ASSET_CREDITS.md    # Intellectual property, provenance, and license documentation
+├── engine/                 # Deterministic RPG combat, party, and challenge-spell bridge
+│   ├── rpg_engine.py       # Turn-based combat, stat growth, XP curve, and town systems
+│   └── challenge_spell_bridge.py # Challenge evaluation to spell potency bridge
+├── launch.sh               # Master smart launcher and test orchestrator
+├── server/                 # FastAPI local backend & sandbox communication bridges
+├── setup/                  # Service configurations, installer scripts, and break-glass tools
+│   └── service/            # systemd and launchd service units + ult_holyc_ctl.sh
+└── tests/                  # Headless Python and Node.js test harnesses
+```
+
+---
+
+## 📜 Credits & License
+
+- **Engine & Application Code:** Licensed under the [MIT License](LICENSE).
+- **Cleanroom Implementation:** All game mechanics and mathematical balance models are original creations.
+- **Public Domain Tribute:** TempleOS and HolyC are public domain works created by Terry A. Davis (1969–2018).
+- For complete licensing details and asset attributions, see [docs/ASSET_CREDITS.md](docs/ASSET_CREDITS.md).
