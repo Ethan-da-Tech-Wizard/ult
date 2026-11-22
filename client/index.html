@@ -304,13 +304,27 @@
                 -->
                 <!-- TempleOS Terminal Tab -->
                 <div class="tab-pane" id="pane-templeos">
+                    <div class="templeos-toolbar" id="templeos-toolbar" style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                        <button class="holyc-quick-btn" data-code='"Hello from HolyC!\n";'>📜 Hello World</button>
+                        <button class="holyc-quick-btn" data-code='GodWord;'>🎲 GodWord()</button>
+                        <button class="holyc-quick-btn" data-code='Dir;'>📁 Dir</button>
+                        <button class="holyc-quick-btn" data-code='Type("::/Apps/Fibonacci.HC");'>🔢 Fibonacci</button>
+                        <button class="holyc-quick-btn" data-code='Type("::/Apps/Oracle.HC");'>🔮 Oracle</button>
+                        <button class="holyc-quick-btn" data-code='Help;'>❓ Help</button>
+                        <button class="holyc-quick-btn" data-code='Cls;'>🧹 Clear</button>
+                    </div>
                     <div class="templeos-shell" id="ws-templeos-terminal">
                         <div class="templeos-stdout" id="templeos-output">
-                            TempleOS altar offline. Boot Chapter 21 VM to activate serial websocket link.
+==================================================================
+ 🕊️  The Sacred Tech: HolyC Divine Virtual Terminal
+ TempleOS V5.03 64-Bit In-Browser JIT Compiler Engine
+==================================================================
+ Type 'Help;' or click a quick action above to execute HolyC.
+ Try: Print("Blessings upon %s!\n", "Ethan");
                         </div>
                         <div class="templeos-input-line">
                             <span class="prompt">HolyC></span>
-                            <input type="text" id="templeos-input" autocomplete="off">
+                            <input type="text" id="templeos-input" autocomplete="off" placeholder="Write HolyC expressions or statements here...">
                         </div>
                     </div>
                 </div>

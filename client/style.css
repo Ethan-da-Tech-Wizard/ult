@@ -813,6 +813,23 @@ body {
     background: #075985;
 }
 
+.holyc-quick-btn {
+    background: #1e1b4b;
+    border: 1px solid #6366f1;
+    color: #c7d2fe;
+    font-family: var(--code-font);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.holyc-quick-btn:hover {
+    background: #3730a3;
+    color: #ffffff;
+}
+
 /* Terminal Console styling */
 .terminal-shell, .templeos-shell {
     flex: 1;

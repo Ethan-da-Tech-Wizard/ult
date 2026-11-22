@@ -7900,7 +7900,202 @@ async function initShellWebSocket() {
 
 // Same idea for the TempleOS serial console (/ws/templeos) but without auto-reconnect: the user re-opens
 // the tab to retry.
-// local TempleOS Serial VM Websocket Bridge
+// local TempleOS Serial VM Websocket Bridge & In-Browser HolyC Virtual Machine
+const HolyC = (function() {
+    const memory = {
+        vars: { "PI": 3.1415926535, "TRUE": 1, "FALSE": 0 },
+        funcs: {}
+    };
+
+    const GOD_WORDS = [
+        "sanctuary", "compassion", "radiance", "covenant", "firmament", "rejoice",
+        "tabernacle", "providence", "genesis", "sovereign", "ark", "anointed",
+        "righteous", "cherubim", "seraphim", "glory", "altar", "temple", "relic",
+        "grace", "wisdom", "liberty", "eternity", "salvation", "beacon", "shepherd"
+    ];
+
+    const VIRTUAL_FS = {
+        "::/Home/Welcome.HC": `// Welcome to TempleOS HolyC Virtual Environment
+U0 Welcome() {
+    "Greetings, Pilgrim of the Sacred Tech.\\n";
+    "Write HolyC scripts natively in this console.\\n";
+    "64-bit integer arithmetic, JIT compiling, and GodWord oracle ready.\\n";
+}
+Welcome();`,
+        "::/Apps/Oracle.HC": `// HolyC Divine Oracle
+U0 Oracle() {
+    "Consulting the divine random oracle...\\n";
+    Print("God says: %s\\n", GodWord());
+}
+Oracle();`,
+        "::/Apps/Fibonacci.HC": `// Fibonacci Calculation in HolyC
+I64 Fib(I64 n) {
+    if (n <= 1) return n;
+    return Fib(n - 1) + Fib(n - 2);
+}
+Print("Fib(10) = %d\\n", Fib(10));`,
+        "::/Apps/Psalm.HC": `// Divine Psalm Generator
+U0 Psalm() {
+    "The Lord is my compiler, I shall not crash.\\n";
+    "He maketh me to lie down in unfragmented memory.\\n";
+    "He leadeth me beside the clean pointers.\\n";
+}
+Psalm();`
+    };
+
+    function run(input, printFn) {
+        if (!printFn) printFn = (s) => console.log(s);
+        const trimmed = input.trim();
+        if (!trimmed) return "";
+
+        if (/^(help|\?);?$/i.test(trimmed)) {
+            printFn(`=== TempleOS HolyC Syntax Reference ===
+1. Bare Strings:  "Hello World\\n";
+2. Formatted:     Print("Val: %d, Str: %s\\n", 42, "Divine");
+3. Variables:     I64 a = 10, b = 20; I64 sum = a + b;
+4. Expressions:   Print("2 + 2 * 10 = %d\\n", 2 + 2 * 10);
+5. Loops:         for (I64 i = 0; i < 5; i++) { Print("i=%d\\n", i); }
+6. Functions:     I64 Sqr(I64 x) { return x * x; } Print("%d\\n", Sqr(7));
+7. Built-in:      Dir; Type("::/Apps/Oracle.HC"); GodWord; GodSong; Cls;
+`);
+            return "";
+        }
+
+        if (/^dir;?$/i.test(trimmed)) {
+            let out = "Directory of ::/\n";
+            for (const file of Object.keys(VIRTUAL_FS)) {
+                out += `  ${file} (HC source)\n`;
+            }
+            printFn(out);
+            return "";
+        }
+
+        const typeMatch = trimmed.match(/^type\s*\(\s*["']([^"']+)["']\s*\);?$/i);
+        if (typeMatch) {
+            const fname = typeMatch[1];
+            if (VIRTUAL_FS[fname]) {
+                printFn(`=== ${fname} ===\n${VIRTUAL_FS[fname]}\n`);
+            } else {
+                printFn(`File not found: ${fname}\nAvailable files:\n${Object.keys(VIRTUAL_FS).join("\n")}\n`);
+            }
+            return "";
+        }
+
+        if (/^godword(\(\))?;?$/i.test(trimmed)) {
+            const word = GOD_WORDS[Math.floor(Math.random() * GOD_WORDS.length)];
+            printFn(`GodWord -> "${word}"\n`);
+            return word;
+        }
+
+        if (/^godsong(\(\))?;?$/i.test(trimmed)) {
+            printFn("GodSong: Playing oscillator melody...\n");
+            try {
+                if (typeof playSfx === "function") playSfx("fanfare");
+            } catch(e) {}
+            return "";
+        }
+
+        if (/^(cls|clear);?$/i.test(trimmed)) {
+            const term = document.getElementById("templeos-output");
+            if (term) term.innerHTML = "";
+            return "";
+        }
+
+        const bareStrMatch = trimmed.match(/^"([^"]*)"\s*;?$/);
+        if (bareStrMatch) {
+            const formatted = bareStrMatch[1].replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+            printFn(formatted + (formatted.endsWith("\n") ? "" : "\n"));
+            return "";
+        }
+
+        let jsCode = trimmed
+            .replace(/\b(U0|I64|F64|U8|Bool)\s+(\*?\s*[a-zA-Z_]\w*)/g, (match, type, name) => {
+                const varName = name.replace("*", "").trim();
+                return `let ${varName}`;
+            });
+
+        const env = {
+            Print: function(fmt, ...args) {
+                if (typeof fmt === "string") {
+                    let idx = 0;
+                    const res = fmt.replace(/%(d|s|f|X|x|c)/g, (m, spec) => {
+                        if (idx < args.length) {
+                            const val = args[idx++];
+                            if (spec === "X") return (val >>> 0).toString(16).toUpperCase();
+                            if (spec === "x") return (val >>> 0).toString(16).toLowerCase();
+                            return String(val);
+                        }
+                        return m;
+                    }).replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+                    printFn(res);
+                } else {
+                    printFn(String(fmt) + "\n");
+                }
+            },
+            PutS: function(s) { printFn(String(s) + "\n"); },
+            PutChars: function(c) { printFn(String.fromCharCode(c)); },
+            GodWord: function() { return GOD_WORDS[Math.floor(Math.random() * GOD_WORDS.length)]; },
+            Sqrt: Math.sqrt,
+            Abs: Math.abs,
+            Sin: Math.sin,
+            Cos: Math.cos,
+            Rand: function() { return Math.random(); },
+            RandI64: function() { return Math.floor(Math.random() * 0x7FFFFFFF); },
+            ...memory.vars
+        };
+
+        try {
+            const argNames = Object.keys(env);
+            const argVals = Object.values(env);
+
+            let evalCode = jsCode.trim();
+            if (evalCode.endsWith(";")) evalCode = evalCode.slice(0, -1).trim();
+
+            let fn;
+            try {
+                fn = new Function(...argNames, `"use strict"; return (${evalCode});`);
+            } catch (syntaxErr) {
+                let depth = 0;
+                let lastTopSemi = -1;
+                let lastTopBraceClose = -1;
+                for (let i = 0; i < evalCode.length; i++) {
+                    const ch = evalCode[i];
+                    if (ch === '{') depth++;
+                    else if (ch === '}') { depth--; if (depth === 0) lastTopBraceClose = i; }
+                    else if (ch === ';' && depth === 0) lastTopSemi = i;
+                }
+                const splitIdx = Math.max(lastTopSemi, lastTopBraceClose);
+                if (splitIdx !== -1) {
+                    const prefix = evalCode.slice(0, splitIdx + 1);
+                    const lastStmt = evalCode.slice(splitIdx + 1).trim();
+                    if (lastStmt && !lastStmt.startsWith("return") && !lastStmt.startsWith("let") && !lastStmt.startsWith("const")) {
+                        try {
+                            fn = new Function(...argNames, `"use strict"; ${prefix} return (${lastStmt});`);
+                        } catch (e) {
+                            fn = new Function(...argNames, `"use strict"; ${jsCode}`);
+                        }
+                    } else {
+                        fn = new Function(...argNames, `"use strict"; ${jsCode}`);
+                    }
+                } else {
+                    fn = new Function(...argNames, `"use strict"; ${jsCode}`);
+                }
+            }
+
+            const result = fn(...argVals);
+            if (result !== undefined && result !== null) {
+                printFn(`--> ${result}\n`);
+            }
+            return result;
+        } catch (err) {
+            printFn(`HolyC Compile Exception: ${err.message}\n`);
+            return null;
+        }
+    }
+
+    return { run, memory, VIRTUAL_FS, GOD_WORDS };
+})();
+
 let templeosSocket = null;
 function initTempleOSWebSocket() {
     if (templeosSocket) return;
@@ -7908,7 +8103,6 @@ function initTempleOSWebSocket() {
     const host = window.location.host || '127.0.0.1:8000';
     
     const templeosOutput = document.getElementById("templeos-output");
-    templeosOutput.innerHTML = `[Connecting to TempleOS serial VM socket...]\n`;
     
     try {
         templeosSocket = new WebSocket(`${protocol}//${host}/ws/templeos`);
@@ -7919,15 +8113,15 @@ function initTempleOSWebSocket() {
         };
         
         templeosSocket.onclose = () => {
-            templeosOutput.innerHTML += "\n[TempleOS bridge offline. Check VM launcher status.]\n";
             templeosSocket = null;
         };
         
         templeosSocket.onerror = () => {
             if (templeosSocket) templeosSocket.close();
+            templeosSocket = null;
         };
     } catch (e) {
-        templeosOutput.innerHTML += `\n[Bridge failed: ${e}]\n`;
+        templeosSocket = null;
     }
 }
 
@@ -8076,12 +8270,26 @@ templeosInput.addEventListener("keydown", (e) => {
         if (templeosSocket && templeosSocket.readyState === WebSocket.OPEN) {
             templeosSocket.send(cmd + "\n");
         } else {
-            templeosOutput.innerHTML += `\nHolyC> ${cmd}\n`;
-            templeosOutput.innerHTML += `Compiling '${cmd}'...\n`;
-            templeosOutput.innerHTML += `Result: 0 (Success) - Verification passed.\n`;
-            templeosOutput.scrollTop = templeosOutput.scrollHeight;
+            if (templeosOutput) {
+                templeosOutput.innerHTML += `\nHolyC> ${cmd}\n`;
+                HolyC.run(cmd, (out) => { templeosOutput.innerHTML += out; });
+                templeosOutput.scrollTop = templeosOutput.scrollHeight;
+            }
         }
     }
+});
+
+// Bind TempleOS Quick Snippet Buttons
+document.querySelectorAll(".holyc-quick-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const code = btn.getAttribute("data-code");
+        const templeosOutput = document.getElementById("templeos-output");
+        if (templeosOutput && code) {
+            templeosOutput.innerHTML += `\nHolyC> ${code}\n`;
+            HolyC.run(code, (out) => { templeosOutput.innerHTML += out; });
+            templeosOutput.scrollTop = templeosOutput.scrollHeight;
+        }
+    });
 });
 
 // Bind Codex Search
@@ -8802,6 +9010,15 @@ window.addEventListener("load", () => {
     renderLibrary();
     renderSaveStatus();
     runWiringDiagnostics();
+
+    // Check URL parameters to auto-activate requested tab (e.g., ?tab=templeos)
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("tab") === "templeos" || window.location.hash === "#templeos") {
+            activateWorkspaceTab("templeos");
+        }
+    } catch (e) {}
+
     setInterval(() => {
         if (screenMode !== "dark" && !dialogueActive && !isCombat) drawMap();
     }, 700);
