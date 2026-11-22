@@ -9401,6 +9401,17 @@ function openDoomArcade() {
         try { frame.focus(); } catch(e) {}
     }
 
+    const cabinet = document.querySelector(".doom-arcade-cabinet");
+    if (cabinet && !cabinet._focusBound) {
+        cabinet._focusBound = true;
+        cabinet.addEventListener("click", () => {
+            const f = document.getElementById("doom-real-frame");
+            if (f && f.contentWindow) {
+                try { f.contentWindow.focus(); } catch (e) {}
+            }
+        });
+    }
+
     if (typeof DoomEngine !== "undefined") {
         if (activeDoomEngine) {
             activeDoomEngine.destroy();
