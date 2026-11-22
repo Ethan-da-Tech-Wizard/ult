@@ -574,10 +574,18 @@ Song();`
                 return;
             }
 
-            // Transform HolyC types to JS
-            let js = trimmed.replace(/\b(U0|I64|F64|U8|Bool)\s+(\*?\s*[a-zA-Z_]\w*)/g, (match, type, name) => {
+            // Transform HolyC syntax to valid JavaScript:
+            let js = trimmed;
+            // 1. Strip comments
+            js = js.replace(/\/\/[^\n]*/g, "");
+            // 2. Transform function definitions: e.g. U0 FlightSim() -> function FlightSim()
+            js = js.replace(/\b(U0|I64|F64|U8|Bool|I32|U32)\s+([a-zA-Z_]\w*)\s*\(/g, "function $2(");
+            // 3. Transform variable declarations: e.g. I64 a = 10 -> let a = 10
+            js = js.replace(/\b(U0|I64|F64|U8|Bool|I32|U32)\s+(\*?\s*[a-zA-Z_]\w*)/g, (match, type, name) => {
                 return `let ${name.replace("*", "").trim()}`;
             });
+            // 4. Transform bare strings into Print(...) calls: e.g. "Text\n"; -> Print("Text\n");
+            js = js.replace(/(^|[{;}\n\r]\s*)("([^"\\]*(\\.[^"\\]*)*)")\s*;/g, "$1Print($2);");
 
             // Scope environment
             const env = {
