@@ -55,9 +55,12 @@
                  runs.
             -->
             <div id="ui-overlay-top">
-                <div class="ui-panel">
-                    <span id="location-text">Outpost Zero</span>
-                    <span id="currency-text">Gold: 200 | Tokens: 100</span>
+                <div class="ui-panel" style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <span id="location-text">Outpost Zero</span>
+                        <span id="currency-text">Gold: 200 | Tokens: 100</span>
+                    </div>
+                    <button id="open-sprite-studio-btn" class="retro-btn highlight-btn" style="padding: 2px 8px; font-size: 10px; margin-left: 8px; cursor: pointer;" title="Open Pixel Art Sprite Studio">🎨 Sprite Studio</button>
                 </div>
             </div>
 
@@ -186,6 +189,30 @@
                 </div>
                 <div id="inventory-content"></div>
             </div>
+
+            <!-- DOOM 3D Arcade Cabinet Overlay (Outpost Zero Retro Experience) -->
+            <div id="doom-arcade-overlay" class="hidden">
+                <div class="doom-arcade-cabinet">
+                    <div class="doom-arcade-header">
+                        <button id="doom-leave-btn" class="doom-leave-btn">◀ Leave Arcade / Return to Outpost Zero</button>
+                        <div class="doom-arcade-marquee">
+                            <span class="doom-title-main">DOOM (1993)</span>
+                            <span class="doom-title-sub">OUTPOST ZERO RETRO ARCADE</span>
+                        </div>
+                        <div class="doom-arcade-hint">ESC to Exit</div>
+                    </div>
+                    <div class="doom-canvas-container">
+                        <canvas id="doom-canvas" width="320" height="200"></canvas>
+                    </div>
+                    <div class="doom-arcade-controls-bar">
+                        <span><strong>Move:</strong> WASD / Arrows</span>
+                        <span><strong>Fire:</strong> SPACE / CTRL</span>
+                        <span><strong>Switch:</strong> 1 / 2</span>
+                        <span><strong>Door:</strong> E / SPACE</span>
+                        <span><strong>Exit:</strong> ESC or [◀ Leave]</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div id="layout-splitter"></div>
@@ -206,6 +233,7 @@
                 <button class="tab-btn" data-tab="templeos">Alt+7 TempleOS</button>
                 <button class="tab-btn" data-tab="diagnostics">Alt+8 Diagnostics</button>
                 <button class="tab-btn" data-tab="library">Alt+9 Library</button>
+                <button class="tab-btn" data-tab="sprites" id="tab-btn-sprites">🎨 Sprites</button>
             </div>
 
             <div class="workspace-content">
@@ -399,6 +427,139 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Sprite Studio Tab: In-browser Pixel Art Editor & Procedural Archetype Randomizer -->
+                <div class="tab-pane" id="pane-sprites">
+                    <div class="sprite-studio-container">
+                        <div class="studio-header">
+                            <div class="studio-title-group">
+                                <h3>🎨 Pixel Art Sprite Studio & Archetype Randomizer</h3>
+                                <span class="studio-subtitle">Design custom 16x16 / 32x32 sprites or procedurally assemble heroes</span>
+                            </div>
+                            <div class="studio-quick-actions">
+                                <button id="randomize-archetype-btn" class="retro-btn highlight-btn" title="Randomize a brand new hero">🎲 Randomize Archetype</button>
+                                <button id="apply-to-lead-btn" class="retro-btn primary-btn" title="Apply directly to active player avatar">⭐ Apply to Lead Party Member</button>
+                            </div>
+                        </div>
+
+                        <div class="studio-main-grid">
+                            <!-- Left: Canvas & Drawing Tools -->
+                            <div class="studio-canvas-col">
+                                <div class="studio-toolbar">
+                                    <div class="tool-group">
+                                        <button id="tool-btn-pencil" class="retro-btn active" title="Pencil">✏️ Pencil</button>
+                                        <button id="tool-btn-eraser" class="retro-btn" title="Eraser">🧹 Eraser</button>
+                                        <button id="tool-btn-bucket" class="retro-btn" title="Fill Bucket">🪣 Bucket</button>
+                                        <button id="tool-btn-dropper" class="retro-btn" title="Eye Dropper">💧 Dropper</button>
+                                    </div>
+                                    <div class="tool-group">
+                                        <button id="tool-btn-undo" class="retro-btn" title="Undo">↩️ Undo</button>
+                                        <button id="tool-btn-clear" class="retro-btn danger-btn" title="Clear Canvas">🗑️ Clear</button>
+                                        <button id="tool-btn-grid" class="retro-btn active" title="Toggle Grid Lines">📐 Grid</button>
+                                    </div>
+                                    <div class="tool-group">
+                                        <span class="dim-label">Size:</span>
+                                        <button id="dim-btn-16" class="retro-btn" title="16x16 Mode">16x16</button>
+                                        <button id="dim-btn-32" class="retro-btn active" title="32x32 Mode">32x32</button>
+                                    </div>
+                                </div>
+
+                                <div class="studio-canvas-wrapper">
+                                    <canvas id="studio-canvas" width="384" height="384"></canvas>
+                                </div>
+
+                                <!-- DB32 Palette Grid -->
+                                <div class="studio-palette-section">
+                                    <div class="palette-header">
+                                        <span>DawnBringer 32 (DB32) Palette</span>
+                                        <div class="current-color-indicator">
+                                            <span>Active:</span>
+                                            <div id="current-color-preview" class="color-swatch-sm"></div>
+                                            <span id="current-color-label">#EEC39A</span>
+                                        </div>
+                                    </div>
+                                    <div id="studio-db32-palette" class="db32-grid"></div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Archetype Randomizer & Previews -->
+                            <div class="studio-controls-col">
+                                <!-- Archetype Selectors -->
+                                <div class="studio-card">
+                                    <h4>Archetype Templates</h4>
+                                    <div class="archetype-form">
+                                        <label>
+                                            Base Skin & Stance:
+                                            <select id="select-archetype-stance" class="retro-select"></select>
+                                        </label>
+                                        <label>
+                                            Hairstyle & Helm:
+                                            <select id="select-archetype-helm" class="retro-select"></select>
+                                        </label>
+                                        <label>
+                                            Armor / Robes / Tunic:
+                                            <select id="select-archetype-armor" class="retro-select"></select>
+                                        </label>
+                                        <label>
+                                            Weapon / Shield:
+                                            <select id="select-archetype-weapon" class="retro-select"></select>
+                                        </label>
+                                        <label>
+                                            Back & Accessories:
+                                            <select id="select-archetype-accessory" class="retro-select"></select>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Previews & Walk Animation -->
+                                <div class="studio-card">
+                                    <h4>Zoom & Walk Previews</h4>
+                                    <div class="previews-row">
+                                        <div class="preview-box">
+                                            <span>1x (32px)</span>
+                                            <canvas id="preview-1x" width="32" height="32"></canvas>
+                                        </div>
+                                        <div class="preview-box">
+                                            <span>2x (64px)</span>
+                                            <canvas id="preview-2x" width="64" height="64"></canvas>
+                                        </div>
+                                        <div class="preview-box">
+                                            <span>4x (128px)</span>
+                                            <canvas id="preview-4x" width="128" height="128"></canvas>
+                                        </div>
+                                        <div class="preview-box highlight-preview">
+                                            <span>Walk Cycle</span>
+                                            <canvas id="preview-walk" width="64" height="64"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Live Injection & Party Target -->
+                                <div class="studio-card">
+                                    <h4>Game Target</h4>
+                                    <div class="party-target-row">
+                                        <label>
+                                            Target Party Member:
+                                            <select id="studio-party-select" class="retro-select"></select>
+                                        </label>
+                                    </div>
+                                    <div id="studio-status-msg" class="studio-status">Ready to design. Click "Apply to Lead Party Member" to inject live!</div>
+                                </div>
+
+                                <!-- Export & Import -->
+                                <div class="studio-card">
+                                    <h4>Export & Import</h4>
+                                    <div class="export-actions">
+                                        <button id="export-png-btn" class="retro-btn">💾 Export PNG</button>
+                                        <button id="export-hex-btn" class="retro-btn">📋 Export Hex / JSON</button>
+                                        <button id="import-hex-btn" class="retro-btn">📥 Import Hex / JSON</button>
+                                    </div>
+                                    <textarea id="studio-hex-io" class="retro-textarea" placeholder="Paste Sprite JSON or click Export Hex to copy..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -527,6 +688,10 @@
 
     <!-- Cleanroom 16-bit procedural tile atlas and sprite engine -->
     <script src="pixel_forge.js"></script>
+    <!-- Pixel Art Sprite Studio & Procedural Archetype Randomizer -->
+    <script src="sprite_studio.js"></script>
+    <!-- Standalone 3D DOOM raycasting engine -->
+    <script src="doom_engine.js"></script>
     <!-- Classic script (no defer/module): relies on being the last element so all ids above exist; see the
          file header in app.js.
     -->

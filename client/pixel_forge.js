@@ -46,6 +46,7 @@
     const tileCache = {};
     const spriteCache = {};
     const portraitCache = {};
+    let customPlayerSprites = null;
 
     // Pseudo-random deterministic hash for organic texture noise
     function noise(x, y, seed = 42) {
@@ -311,17 +312,30 @@
 
     // --- 4-DIRECTIONAL 32x32 CHARACTER SPRITE GENERATOR ---
 
-    function generatePlayerSprite(facing, frame) {
+    // Harmonized DB32 color palettes for all 4 party member archetypes
+    const PARTY_PALETTES = [
+        // 0: Optimizer (Silicon Automaton / Kernel Knight)
+        { skin: '#fed7aa', cape: '#4338ca', armor: '#94a3b8', visor: '#38bdf8', boot: '#334155', hair: '#d97706', belt: '#64748b' },
+        // 1: Architect (Data Architect / Carbon Sentinel)
+        { skin: '#d9a066', cape: '#059669', armor: '#334155', visor: '#10b981', boot: '#1e293b', hair: '#94a3b8', belt: '#475569' },
+        // 2: Orchestrator (Compiler Elf / Mystic Wizard)
+        { skin: '#fde047', cape: '#b91c1c', armor: '#7f1d1d', visor: '#fbbf24', boot: '#451a03', hair: '#fef08a', belt: '#d97706' },
+        // 3: PromptEng (Neuron Cyborg / Void Scout)
+        { skin: '#c4b5fd', cape: '#6b21a8', armor: '#3b0764', visor: '#a855f7', boot: '#1e1b4b', hair: '#06b6d4', belt: '#9333ea' }
+    ];
+
+    function generatePlayerSprite(facing, frame, partyIndex = 0) {
         const canvas = createOffscreenCanvas(TILE_SIZE, TILE_SIZE);
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, TILE_SIZE, TILE_SIZE);
 
-        const skinColor = '#fed7aa';
-        const capeColor = '#4338ca'; // Royal Indigo Cape
-        const armorColor = '#94a3b8'; // Steel silver
-        const visorColor = '#38bdf8'; // Glowing azure visor
-        const bootColor = '#334155'; // Dark leather boots
-        const hairColor = '#d97706';
+        const pal = PARTY_PALETTES[partyIndex % PARTY_PALETTES.length] || PARTY_PALETTES[0];
+        const skinColor = pal.skin;
+        const capeColor = pal.cape;
+        const armorColor = pal.armor;
+        const visorColor = pal.visor;
+        const bootColor = pal.boot;
+        const hairColor = pal.hair;
 
         // Bob up and down slightly on walk steps
         const bob = (frame === 1 || frame === 3) ? 1 : 0;
@@ -341,7 +355,7 @@
             // Armor Torso
             ctx.fillStyle = armorColor;
             ctx.fillRect(10, 12 + bob, 12, 12);
-            ctx.fillStyle = '#64748b';
+            ctx.fillStyle = pal.belt || '#64748b';
             ctx.fillRect(10, 22 + bob, 12, 2); // Belt
 
             // Arms
@@ -368,7 +382,7 @@
             // Cape covers full back
             ctx.fillStyle = capeColor;
             ctx.fillRect(8, 10 + bob, 16, 14);
-            ctx.fillStyle = '#312e81';
+            ctx.fillStyle = pal.belt || '#312e81';
             ctx.fillRect(10, 12 + bob, 12, 12);
 
             // Helmet back
@@ -397,7 +411,7 @@
             ctx.fillRect(11, 12 + bob, 9, 12);
 
             // Arm / Shield
-            ctx.fillStyle = '#e2e8f0';
+            ctx.fillStyle = pal.belt || '#e2e8f0';
             ctx.fillRect(9, 14 + bob + legShift, 5, 8);
 
             // Head
@@ -423,7 +437,7 @@
             ctx.fillRect(12, 12 + bob, 9, 12);
 
             // Sword / Arm
-            ctx.fillStyle = '#cbd5e1';
+            ctx.fillStyle = pal.belt || '#cbd5e1';
             ctx.fillRect(18, 14 + bob - legShift, 5, 8);
 
             // Head
@@ -536,10 +550,13 @@
             tileCache['chest_opened'] = createOffscreenCanvas(TILE_SIZE, TILE_SIZE);
             generateChestTile(tileCache['chest_opened'].getContext('2d'), true);
 
-            // Pre-bake 4-directional player walk cycles
+            // Pre-bake 4-directional player walk cycles for all 4 party archetypes
             ['down', 'up', 'left', 'right'].forEach(dir => {
                 for (let f = 0; f < 4; f++) {
-                    spriteCache[`player_${dir}_${f}`] = generatePlayerSprite(dir, f);
+                    for (let p = 0; p < 4; p++) {
+                        spriteCache[`player_${dir}_${f}_${p}`] = generatePlayerSprite(dir, f, p);
+                    }
+                    spriteCache[`player_${dir}_${f}`] = spriteCache[`player_${dir}_${f}_0`];
                 }
             });
 
@@ -558,9 +575,29 @@
             return tileCache[`${biome}_floor`] || tileCache['overworld_floor'];
         },
 
-        getPlayerSprite(facing = 'down', frame = 0) {
-            const key = `player_${facing}_${frame % 4}`;
-            return spriteCache[key] || spriteCache['player_down_0'];
+        setCustomPlayerSprite(frames) {
+            customPlayerSprites = frames;
+        },
+
+        getCustomPlayerSprite() {
+            return customPlayerSprites;
+        },
+
+        clearCustomPlayerSprite() {
+            customPlayerSprites = null;
+        },
+
+        getPlayerSprite(facing = 'down', frame = 0, partyIndex = 0) {
+            if (partyIndex === 0 && customPlayerSprites) {
+                const key = `player_${facing}_${frame % 4}`;
+                if (customPlayerSprites[key]) return customPlayerSprites[key];
+                const shortKey = `${facing}_${frame % 4}`;
+                if (customPlayerSprites[shortKey]) return customPlayerSprites[shortKey];
+                if (customPlayerSprites['down_0']) return customPlayerSprites['down_0'];
+                if (customPlayerSprites['player_down_0']) return customPlayerSprites['player_down_0'];
+            }
+            const key = `player_${facing}_${frame % 4}_${partyIndex % 4}`;
+            return spriteCache[key] || spriteCache[`player_${facing}_${frame % 4}`] || spriteCache['player_down_0'];
         },
 
         getPortrait(role = 'smith') {
@@ -573,6 +610,7 @@
         PixelForge.init();
     }
     if (typeof module !== 'undefined' && module.exports) {
+        PixelForge.init();
         module.exports = PixelForge;
     }
 })();

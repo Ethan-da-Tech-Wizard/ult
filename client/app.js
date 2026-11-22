@@ -152,6 +152,15 @@ let secretInteractCount = 0;
 const playerVisual = { x: 8, y: 7 };
 const TWEEN_TILES_PER_SEC = 5.5;
 
+// Four-person party follower trail: records preceding steps so all four party members
+// (Optimizer, Architect, Orchestrator, PromptEng) walk in a single-file caterpillar train.
+const partyTrail = [
+    { x: 8, y: 7, facing: 'down' },
+    { x: 8, y: 7, facing: 'down' },
+    { x: 8, y: 7, facing: 'down' },
+    { x: 8, y: 7, facing: 'down' }
+];
+
 // Sprites are 8x8 strings; each character is a colour key (see the palette in drawPixelSprite) and '.'
 // means transparent. Each sprite is scaled by TILE_SIZE/8 when drawn.
 // Retro 8-bit pixel art character sprites
@@ -265,6 +274,17 @@ const SPRITE_MERCHANT = [
     ".Y...Y.."
 ];
 
+const SPRITE_ARCADE = [
+    ".RRRRRR.",
+    "RGGGGGGR",
+    "RGBBBBGR",
+    "RGBBBBGR",
+    "RGGGGGGR",
+    "RY.YY.YR",
+    "RRRRRRRR",
+    "RR....RR"
+];
+
 const SPRITE_SHRINE = [
     "LLLLLLLL",
     "L.L..L.L",
@@ -347,7 +367,7 @@ const MAP_GRIDS = {
         [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
         [1,2,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
         [1,0,1,1,1,1,1,0,1,1,1,1,1,1,0,1],
-        [1,0,1,2,0,0,1,0,1,0,0,2,0,1,0,1], // Guard at (3, 3), Blacksmith at (11, 3)
+        [1,0,1,2,0,0,1,0,1,2,0,2,0,1,0,1], // Guard at (3, 3), Arcade at (9, 3), Blacksmith at (11, 3)
         [1,0,1,0,1,0,1,0,1,0,1,0,0,1,0,1],
         [1,0,1,1,1,2,1,0,1,1,1,1,2,1,0,1], // Inn Patron at (5, 5), Villager Byte at (12, 5)
         [1,0,0,0,0,0,1,0,1,0,0,0,0,1,0,1],
@@ -931,6 +951,16 @@ const NPCS = {
                 { text: "Tell a joke", reply: "Why don't programmers like nature? Too many bugs and no Stack Overflow. *attempts a smile, then looks back at the gate* ...I used to find that funnier. Before the burnings." }
             ]
         },
+        "9,3": {
+            name: "DOOM Arcade Cabinet",
+            sprite: "🕹️",
+            dialogue: "An ancient cathode-ray arcade cabinet stands in Outpost Zero, humming with 1993 id Software demon-slaying energy. A glowing neon marquee reads: 'DOOM // KNEE-DEEP IN OUTPOST ZERO'. Coin slot reads: FREE PLAY.",
+            options: [
+                { text: "🕹️ Insert Token & Play DOOM", action: () => openDoomArcade() },
+                { text: "Examine Cabinet Marquee", reply: "Classic raycasted 3D corridors rendered in HTML5 canvas! Textured E1M1 hangar walls, sliding blast doors, shotgun blasts, explosive toxic barrels, zombiemen, and imps." },
+                { text: "Controls Guide", reply: "WASD / Arrow keys to Move & Turn. SPACE or CTRL to Fire. 1 and 2 to Switch Weapon (Pistol / Shotgun). E or SPACE to Open Doors. Press ESC or click [◀ Leave Arcade] to return to Outpost Zero anytime." }
+            ]
+        },
         "11,3": {
             name: "Compiler Smith",
             sprite: "⚒️",
@@ -1001,6 +1031,7 @@ const NPCS = {
             sprite: "🧑",
             dialogue: "Ahh, welcome to the Outpost Inn! Pull up a stool! We don't have much — just loopback cider and the gnawing existential dread of working in tech. But the fire is warm and the Wi-Fi is localhost-only, so nobody can steal it!",
             options: [
+                { text: "Ask about the arcade cabinet", reply: "Oh, that vintage machine near the forge? That's the DOOM arcade cabinet! The First Compilers built it to blow off steam during marathon kernel debugging sessions. Go ahead and take it for a spin — it's on free play!" },
                 { text: "Ask about the bonfire", reply: "Oh THAT thing! A man with a DARK SOUL walked in earlier — actual darkness emanating from his cloak, very dramatic, 10/10 presentation — mumbled something about 'linking the first flame' and 'compiling the bonfire' then LEFT a coiled sword in our firepit. We tried to call the guards. The guards were... also impressed, honestly." },
                 { text: "Buy supplies", action: () => openShop("Outpost Inn Supplies") },
                 { text: "Gossip about town", reply: "Between you and me? Gitpus has been doing unreviewed force-pushes to the main branch again. Docker Whale is seeing a therapist about dependency bloat. And someone keeps changing the Inn's WiFi password to 'correcthorsebatterystaple' which is supposedly secure but INCREDIBLY annoying to type." },
@@ -3890,13 +3921,14 @@ function drawMinimap() {
     }
 }
 
-// Random-encounter probability per step: 8% normally, 2.5% on the safe story maps (cabin, city, hub and
-// the last regions), reduced to 30% when standing next to an interaction and to 60% near the top/bottom
-// edges.
+// Random-encounter probability per step: 8% normally.
+// Outpost Zero (Map 0), Alexandria Hub (Map 1), Overworld spine paths (Map 2), and starting areas
+// have strictly 0.0 encounter rate so players can explore, talk to NPCs, learn, and rest safely without interruption.
 function getEncounterRate(x, y) {
     const mapId = player.currentMapId;
+    if ([0, 1, 2, 3].includes(mapId)) return 0.0;
     let rate = 0.08;
-    if ([0, 1, 2, 3, 6, 20, 21].includes(mapId)) rate = 0.025;
+    if ([6, 20, 21].includes(mapId)) rate = 0.025;
     if (getAdjacentInteraction()) rate *= 0.3;
     if (y <= 2 || y >= MAP_ROWS - 2) rate *= 0.6;
     return rate;
@@ -4628,7 +4660,22 @@ function drawMap() {
     // Draw NPCs
     drawNPCs(camera);
 
-    // Draw Player sprite at the tweened visual position
+    // Draw 4-person Party Followers in reverse order (indices 3, 2, 1) so lead player renders on top
+    if (typeof PixelForge !== 'undefined' && screenMode !== 'monochrome' && player.party && player.party.length > 1 && typeof partyTrail !== 'undefined') {
+        for (let pIdx = Math.min(player.party.length - 1, 3); pIdx >= 1; pIdx--) {
+            const trailItem = partyTrail[pIdx - 1] || { x: playerVisual.x, y: playerVisual.y, facing: player.facing };
+            const followerScreenX = trailItem.x - camera.x;
+            const followerScreenY = trailItem.y - camera.y;
+            if (followerScreenX >= -1 && followerScreenX <= VIEW_COLS && followerScreenY >= -1 && followerScreenY <= VIEW_ROWS) {
+                const isMoving = (Math.abs(player.x - playerVisual.x) > 0.05 || Math.abs(player.y - playerVisual.y) > 0.05);
+                const frame = isMoving ? Math.floor(player.walkFrame || 0) : 0;
+                const fSprite = PixelForge.getPlayerSprite(trailItem.facing || 'down', frame, pIdx);
+                ctx.drawImage(fSprite, followerScreenX * TILE_SIZE, followerScreenY * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+            }
+        }
+    }
+
+    // Draw Lead Player sprite at the tweened visual position
     const playerScreenX = playerVisual.x - camera.x;
     const playerScreenY = playerVisual.y - camera.y;
     if (screenMode === 'monochrome') {
@@ -4640,7 +4687,7 @@ function drawMap() {
     } else if (typeof PixelForge !== 'undefined') {
         const isMoving = (Math.abs(player.x - playerVisual.x) > 0.05 || Math.abs(player.y - playerVisual.y) > 0.05);
         const frame = isMoving ? Math.floor(player.walkFrame || 0) : 0;
-        const pSprite = PixelForge.getPlayerSprite(player.facing || 'down', frame);
+        const pSprite = PixelForge.getPlayerSprite(player.facing || 'down', frame, 0);
         ctx.drawImage(pSprite, playerScreenX * TILE_SIZE, playerScreenY * TILE_SIZE, TILE_SIZE, TILE_SIZE);
     } else {
         drawPixelSprite(SPRITE_PLAYER, playerScreenX, playerScreenY);
@@ -4737,7 +4784,9 @@ function drawNPCs(camera = getCameraOrigin()) {
                         "🔮": SPRITE_SHRINE,
                         "🛡️": SPRITE_GOLEM,
                         // Map 21 Veridicus
-                        "📖": SPRITE_SHRINE
+                        "📖": SPRITE_SHRINE,
+                        // Outpost Zero DOOM Arcade
+                        "🕹️": SPRITE_ARCADE
                     };
                     const spriteArray = spriteMap[npc.sprite] || SPRITE_PLAYER;
                     drawPixelSprite(spriteArray, screenX, screenY);
@@ -4912,8 +4961,15 @@ function movePlayer(dx, dy) {
         const targetTile = activeGrid[newY][newX];
         const npcHit = getNPCAtPosition(newX, newY);
         if (targetTile !== 1 && targetTile !== 5 && !npcHit) {
+            const oldX = player.x;
+            const oldY = player.y;
+            const oldFacing = player.facing;
             player.x = newX;
             player.y = newY;
+            if (typeof partyTrail !== 'undefined') {
+                partyTrail.unshift({ x: oldX, y: oldY, facing: oldFacing });
+                if (partyTrail.length > 10) partyTrail.pop();
+            }
             playSfx("step");
             drawMap();
             
@@ -6049,6 +6105,10 @@ function activateWorkspaceTab(tabId) {
         runWiringDiagnostics();
     } else if (tabId === "library") {
         renderLibrary(true);
+    } else if (tabId === "sprites") {
+        if (typeof SpriteStudio !== 'undefined' && typeof SpriteStudio.onTabActivated === 'function') {
+            SpriteStudio.onTabActivated();
+        }
     }
 }
 
@@ -8465,7 +8525,7 @@ function heldMovementLoop(now) {
     const dt = lastFrameAt ? (now - lastFrameAt) / 1000 : 0;
     lastFrameAt = now;
 
-    if (heldDirections.length > 0 && focusMode === 'explore' && !dialogueActive && !isCombat && !isInventoryOpen()) {
+    if (heldDirections.length > 0 && focusMode === 'explore' && !dialogueActive && !isCombat && !isInventoryOpen() && !isDoomActive()) {
         if (now - lastHeldMoveAt >= HELD_MOVE_INTERVAL_MS) {
             const dir = DIRECTION_KEYS[heldDirections[heldDirections.length - 1]];
             if (dir) {
@@ -8499,6 +8559,8 @@ window.addEventListener("blur", () => {
 // not hijacked.
 // Keyboard Listeners (exploring, hotkeys)
 window.addEventListener("keydown", (e) => {
+    if (isDoomActive()) return;
+
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
 
     const overlay = document.getElementById("prologue-overlay");
@@ -8520,7 +8582,8 @@ window.addEventListener("keydown", (e) => {
             "6": "browser",
             "7": "templeos",
             "8": "diagnostics",
-            "9": "library"
+            "9": "library",
+            "0": "sprites"
         };
         if (tabMap[e.key]) {
             e.preventDefault();
@@ -9196,8 +9259,8 @@ function updateUnlockedTabs() {
         const tabName = tab.getAttribute("data-tab");
         let shouldShow = false;
 
-        // Always show TempleOS, Terminal, Editor, Console, and Library so user can always access HolyC
-        if (tabName === "templeos" || tabName === "terminal" || tabName === "editor" || tabName === "console" || tabName === "library") {
+        // Always show TempleOS, Terminal, Editor, Console, Library, and Sprites so user can always access HolyC & Sprite Studio
+        if (tabName === "sprites" || tabName === "templeos" || tabName === "terminal" || tabName === "editor" || tabName === "console" || tabName === "library") {
             shouldShow = true;
         } else {
             if (tabName === "chronicles" || tabName === "codex") {
@@ -9273,6 +9336,54 @@ function initSplitter() {
     });
 }
 
+// ==============================================================================
+// DOOM 3D Arcade Cabinet Controller (Outpost Zero Retro Experience)
+// ==============================================================================
+let activeDoomEngine = null;
+
+function isDoomActive() {
+    const overlay = document.getElementById("doom-arcade-overlay");
+    return !!(overlay && !overlay.classList.contains("hidden"));
+}
+
+function openDoomArcade() {
+    hideDialogue();
+    const overlay = document.getElementById("doom-arcade-overlay");
+    const canvas = document.getElementById("doom-canvas");
+    if (!overlay || !canvas) return;
+
+    overlay.classList.remove("hidden");
+
+    if (typeof DoomEngine !== "undefined") {
+        if (activeDoomEngine) {
+            activeDoomEngine.destroy();
+        }
+        activeDoomEngine = new DoomEngine();
+        activeDoomEngine.mount(canvas, {
+            onExit: () => closeDoomArcade()
+        });
+        activeDoomEngine.start();
+    }
+}
+
+function closeDoomArcade() {
+    const overlay = document.getElementById("doom-arcade-overlay");
+    if (overlay) {
+        overlay.classList.add("hidden");
+    }
+    if (activeDoomEngine) {
+        activeDoomEngine.destroy();
+        activeDoomEngine = null;
+    }
+    window.focus();
+    drawMap();
+    showAutosaveIndicator("Returned to Outpost Zero");
+}
+
+window.openDoomArcade = openDoomArcade;
+window.closeDoomArcade = closeDoomArcade;
+window.isDoomActive = isDoomActive;
+
 // Start-up sequence on window load: bind delegated handlers, dev reload, load and apply settings, first
 // draw, audio object, splitter, fetch the newest save from the server, prologue, load chapter 0 code,
 // build the codex, quest tree, library and diagnostics, then redraw the map every 700 ms while idle so NPC
@@ -9296,11 +9407,30 @@ window.addEventListener("load", () => {
     renderSaveStatus();
     runWiringDiagnostics();
 
-    // Check URL parameters to auto-activate requested tab (e.g., ?tab=templeos)
+    // Sprite Studio Quick Button & Init
+    const openSpriteBtn = document.getElementById("open-sprite-studio-btn");
+    if (openSpriteBtn) {
+        openSpriteBtn.addEventListener("click", () => {
+            activateWorkspaceTab("sprites");
+        });
+    }
+    if (typeof SpriteStudio !== "undefined" && typeof SpriteStudio.init === "function") {
+        SpriteStudio.init();
+    }
+
+    // DOOM Arcade Leave button
+    const doomLeaveBtn = document.getElementById("doom-leave-btn");
+    if (doomLeaveBtn) {
+        doomLeaveBtn.addEventListener("click", () => closeDoomArcade());
+    }
+
+    // Check URL parameters to auto-activate requested tab (e.g., ?tab=templeos or ?tab=sprites)
     try {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get("tab") === "templeos" || window.location.hash === "#templeos") {
             activateWorkspaceTab("templeos");
+        } else if (urlParams.get("tab") === "sprites" || window.location.hash === "#sprites") {
+            activateWorkspaceTab("sprites");
         }
     } catch (e) {}
 

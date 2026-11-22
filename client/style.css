@@ -271,6 +271,7 @@ body {
 #jrpg-viewport:has(#dialogue-box:not(.hidden)) #save-status-panel,
 #jrpg-viewport:has(#combat-overlay:not(.hidden)) #save-status-panel,
 #jrpg-viewport:has(#inventory-overlay:not(.hidden)) #save-status-panel,
+#jrpg-viewport:has(#doom-arcade-overlay:not(.hidden)) #save-status-panel,
 #jrpg-viewport:has(#prologue-overlay:not(.hidden)) #save-status-panel {
     display: none !important;
 }
@@ -1993,3 +1994,453 @@ body {
     border-color: var(--accent-color) !important;
     color: var(--accent-color) !important;
 }
+
+/* ==============================================================================
+   Pixel Art Sprite Studio & Archetype Randomizer
+   ============================================================================== */
+.sprite-studio-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-y: auto;
+    padding: 10px;
+    background-color: var(--bg-secondary);
+    color: var(--text-color);
+    box-sizing: border-box;
+    font-family: var(--ui-font);
+}
+
+.studio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.studio-title-group h3 {
+    margin: 0;
+    font-size: 14px;
+    color: #60a5fa;
+    font-family: var(--retro-font);
+}
+
+.studio-subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.studio-quick-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.retro-btn.highlight-btn {
+    background: #d97706;
+    color: #fff;
+    font-weight: bold;
+    border: 1px solid #f59e0b;
+}
+
+.retro-btn.highlight-btn:hover {
+    background: #b45309;
+}
+
+.retro-btn.primary-btn {
+    background: #2563eb;
+    color: #fff;
+    font-weight: bold;
+    border: 1px solid #3b82f6;
+}
+
+.retro-btn.primary-btn:hover {
+    background: #1d4ed8;
+}
+
+.retro-btn.danger-btn {
+    background: #991b1b;
+    color: #fff;
+    border: 1px solid #ef4444;
+}
+
+.retro-btn.danger-btn:hover {
+    background: #b91c1c;
+}
+
+.studio-main-grid {
+    display: grid;
+    grid-template-columns: minmax(360px, 420px) 1fr;
+    gap: 12px;
+    flex-grow: 1;
+}
+
+@media (max-width: 900px) {
+    .studio-main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.studio-canvas-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.studio-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    background: var(--bg-primary);
+    padding: 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.studio-toolbar .tool-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.studio-toolbar .dim-label {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-left: 4px;
+}
+
+.studio-toolbar .retro-btn.active {
+    background: #3b82f6;
+    color: #fff;
+    border-color: #60a5fa;
+}
+
+.studio-canvas-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #050814;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    padding: 6px;
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.8);
+}
+
+#studio-canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: crosshair;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.studio-palette-section {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.palette-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.current-color-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+}
+
+.color-swatch-sm {
+    width: 14px;
+    height: 14px;
+    border: 1px solid #ffffff;
+    display: inline-block;
+    background-color: #eec39a;
+}
+
+.db32-grid {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 3px;
+}
+
+.palette-swatch {
+    width: 100%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: transform 0.1s ease;
+}
+
+.palette-swatch:hover {
+    transform: scale(1.2);
+    z-index: 2;
+    box-shadow: 0 0 4px #ffffff;
+}
+
+.palette-swatch.selected {
+    outline: 2px solid #ffffff;
+    outline-offset: -1px;
+    transform: scale(1.15);
+    z-index: 3;
+}
+
+.studio-controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.studio-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 8px 10px;
+}
+
+.studio-card h4 {
+    margin: 0 0 6px 0;
+    font-size: 11px;
+    color: #38bdf8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 4px;
+}
+
+.archetype-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+}
+
+.archetype-form label {
+    display: flex;
+    flex-direction: column;
+    font-size: 10px;
+    color: #cbd5e1;
+    gap: 2px;
+}
+
+.previews-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    color: #94a3b8;
+}
+
+.preview-box canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border: 1px solid var(--border-color);
+    background: #0f172a;
+}
+
+.preview-box.highlight-preview canvas {
+    border-color: #38bdf8;
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.3);
+}
+
+.party-target-row label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+
+.studio-status {
+    font-size: 11px;
+    padding: 6px 8px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid #0284c7;
+    border-radius: 4px;
+    margin-top: 6px;
+    color: #cbd5e1;
+}
+
+.export-actions {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+}
+
+.retro-textarea {
+    width: 100%;
+    height: 50px;
+    background: #0a0f1d;
+    border: 1px solid var(--border-color);
+    color: #a5b4fc;
+    font-family: var(--code-font);
+    font-size: 10px;
+    padding: 4px;
+    box-sizing: border-box;
+    resize: none;
+}
+
+/* ==========================================================================
+   DOOM 3D Arcade Cabinet Overlay
+   ========================================================================== */
+#doom-arcade-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(5, 5, 8, 0.95);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+#doom-arcade-overlay.hidden {
+    display: none !important;
+}
+
+.doom-arcade-cabinet {
+    width: 100%;
+    max-width: 680px;
+    background: #18181b;
+    border: 3px solid #b91c1c;
+    border-radius: 6px;
+    box-shadow: 0 0 25px rgba(220, 38, 38, 0.4), inset 0 0 15px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.doom-arcade-header {
+    background: linear-gradient(180deg, #27272a 0%, #09090b 100%);
+    border-bottom: 2px solid #ef4444;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.doom-leave-btn {
+    background: #dc2626;
+    color: #ffffff;
+    border: 2px solid #f87171;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-family: var(--retro-font), monospace;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    transition: background 0.15s, transform 0.1s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.doom-leave-btn:hover {
+    background: #b91c1c;
+    border-color: #fca5a5;
+    transform: translateY(-1px);
+}
+
+.doom-leave-btn:active {
+    transform: translateY(1px);
+}
+
+.doom-arcade-marquee {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.doom-title-main {
+    color: #ef4444;
+    font-family: var(--retro-font), monospace;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 0 8px #dc2626;
+}
+
+.doom-title-sub {
+    color: #fbbf24;
+    font-family: var(--retro-font), monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+.doom-arcade-hint {
+    color: #94a3b8;
+    font-family: var(--code-font), monospace;
+    font-size: 9px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 3px 6px;
+    border-radius: 3px;
+    border: 1px solid #334155;
+}
+
+.doom-canvas-container {
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 2px;
+    box-sizing: border-box;
+}
+
+#doom-canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 320 / 200;
+    max-height: 380px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border: 2px solid #27272a;
+    display: block;
+}
+
+.doom-arcade-controls-bar {
+    background: #111827;
+    border-top: 1px solid #374151;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #9ca3af;
+    font-family: var(--code-font), monospace;
+    font-size: 8.5px;
+}
+
+.doom-arcade-controls-bar span strong {
+    color: #38bdf8;
+}
+
+
