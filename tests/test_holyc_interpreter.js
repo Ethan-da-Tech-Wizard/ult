@@ -41,4 +41,23 @@ HolyC.run("Dir;", (s) => { output += s; });
 assert(output.includes("Directory of ::/"), "Dir should list directory");
 assert(output.includes("::/Apps/Oracle.HC"), "Dir missing Oracle.HC");
 
+// Test 7: Function Definition & Execution (FlightSim & custom HolyC)
+output = "";
+const funcCode = `U0 FlightSim() {
+    Print("Altitude: %f\\n", 4500.0);
+}
+FlightSim();`;
+HolyC.run(funcCode, (s) => { output += s; });
+assert(output.includes("Altitude: 4500"), "Function definition and call failed: " + output);
+
+// Test 8: Multiple Bare Strings inside function
+output = "";
+const multiStrCode = `U0 Psalm() {
+    "The Lord is my compiler;\\n";
+    "He leadeth me to clean pointers.\\n";
+}
+Psalm();`;
+HolyC.run(multiStrCode, (s) => { output += s; });
+assert(output.includes("The Lord is my compiler"), "Multi bare string in func failed: " + output);
+
 console.log("PASS test_holyc_interpreter");

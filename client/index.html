@@ -213,6 +213,106 @@
                     </div>
                 </div>
             </div>
+
+            <!-- TempleOS 4-Step Safety Confirmation Wizard Modal -->
+            <div id="templeos-safety-modal" class="hidden">
+                <div class="safety-wizard-box">
+                    <div class="safety-wizard-header">
+                        <span class="safety-wizard-icon">🕊️</span>
+                        <h3 id="safety-wizard-title">TempleOS Fullscreen Immersion Safety Gate</h3>
+                        <button id="safety-wizard-close-x" class="safety-close-btn" title="Cancel">×</button>
+                    </div>
+
+                    <div class="safety-wizard-steps-indicator">
+                        <span class="wizard-step-dot active" id="dot-step-1">1. Warning</span>
+                        <span class="wizard-step-dot" id="dot-step-2">2. Emergency Chord</span>
+                        <span class="wizard-step-dot" id="dot-step-3">3. Phone/Notes Log</span>
+                        <span class="wizard-step-dot" id="dot-step-4">4. Full Immersion</span>
+                    </div>
+
+                    <div class="safety-wizard-body">
+                        <!-- Step 1 -->
+                        <div class="safety-step" id="safety-step-1">
+                            <h4 class="step-title">⚠️ Step 1 of 4: Fullscreen Keyboard & Hardware Isolation Warning</h4>
+                            <p class="step-desc">
+                                You are about to enter the authentic <strong>640x480 16-color TempleOS Ring-0 environment</strong>.
+                            </p>
+                            <p class="step-desc">
+                                In authentic TempleOS, all hardware keys (including <code>ESC</code>, <code>F1–F12</code>, <code>ENTER</code>, <code>SPACE</code>, and <code>Ctrl+Alt+C</code>) are captured directly by the operating system and HolyC JIT engine for window management, document editing, and 3D vector graphics.
+                            </p>
+                            <div class="warning-callout">
+                                <strong>Important:</strong> Because TempleOS consumes single-key escape shortcuts, normal web browser escape mechanisms will be isolated to ensure 100% faithful emulation without accidental ejection.
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="safety-step hidden" id="safety-step-2">
+                            <h4 class="step-title">🔑 Step 2 of 4: The 4-Key Universal Emergency Exit Chord</h4>
+                            <p class="step-desc">
+                                To exit TempleOS at any time and return immediately to the JRPG world, use the <strong>4-Key Emergency Escape Chord</strong>:
+                            </p>
+                            <div class="chord-display-box">
+                                <span class="chord-key">Ctrl</span> + <span class="chord-key">Alt</span> + <span class="chord-key">Shift</span> + <span class="chord-key">Esc</span>
+                                <div style="font-size: 11px; margin-top: 6px; color: #a5b4fc;">(Alternate 4-key chord: <span class="chord-key-sub">Ctrl + Alt + Shift + Q</span>)</div>
+                            </div>
+                            <p class="step-desc">
+                                <strong>Why this exact chord?</strong> This 4-key combination was chosen through strict collision analysis: it is impossible to trigger accidentally during HolyC coding, 3D flight simulation, or VGA game loops. It bypasses guest OS event loops and triggers an instant hardware interrupt back to Outpost Zero.
+                            </p>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="safety-step hidden" id="safety-step-3">
+                            <h4 class="step-title">📝 Step 3 of 4: Record the Exit Chord on Your Phone or Notes</h4>
+                            <p class="step-desc">
+                                Before proceeding, please write down or photograph the emergency exit chord on your smartphone or scratchpad.
+                            </p>
+                            <div class="confirm-checklist">
+                                <label class="safety-checkbox-label">
+                                    <input type="checkbox" id="safety-check-phone">
+                                    <span>I have written down <strong>Ctrl + Alt + Shift + Esc</strong> on my phone or notepad so I cannot get trapped.</span>
+                                </label>
+                                <label class="safety-checkbox-label">
+                                    <input type="checkbox" id="safety-check-understand">
+                                    <span>I understand that single-key ESC belongs to TempleOS, and only the 4-key chord exits to the JRPG.</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="safety-step hidden" id="safety-step-4">
+                            <h4 class="step-title">🚀 Step 4 of 4: Launch Authentic Fullscreen TempleOS</h4>
+                            <p class="step-desc">
+                                All safety checks passed. The HolyC compiler, 640x480 VGA display, PC speaker synthesis, and GodWord oracle are ready.
+                            </p>
+                            <div class="ready-summary-box">
+                                <div>🕊️ <strong>System:</strong> TempleOS V5.03 (Public Domain)</div>
+                                <div>⚡ <strong>Architecture:</strong> Ring-0 64-bit Cooperative Kernel + HolyC JIT</div>
+                                <div>🛡️ <strong>Safety Hatch:</strong> <code>Ctrl + Alt + Shift + Esc</code></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="safety-wizard-footer">
+                        <button id="safety-wizard-cancel-btn" class="retro-btn" style="background: #374151;">Cancel / Stay in JRPG</button>
+                        <div style="flex: 1;"></div>
+                        <button id="safety-wizard-back-btn" class="retro-btn hidden" style="background: #4b5563;">&larr; Back</button>
+                        <button id="safety-wizard-next-btn" class="retro-btn" style="background: #2563eb;">Next Step &rarr;</button>
+                        <button id="safety-wizard-launch-btn" class="retro-btn hidden" style="background: #16a34a; font-weight: bold;">⚡ Enter TempleOS Fullscreen</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fullscreen Authentic TempleOS Overlay Container -->
+            <div id="templeos-fullscreen-overlay" class="hidden">
+                <div id="templeos-exit-bar">
+                    <span class="exit-bar-title">🕊️ Authentic TempleOS Fullscreen Desktop</span>
+                    <span class="exit-bar-chord">Emergency Exit: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd></span>
+                    <button id="templeos-overlay-exit-btn" class="templeos-exit-btn">◀ Exit Fullscreen & Return to Game</button>
+                </div>
+                <div class="templeos-iframe-container">
+                    <iframe id="templeos-fullscreen-iframe" src="about:blank" title="TempleOS Authentic Desktop"></iframe>
+                </div>
+            </div>
         </div>
 
         <div id="layout-splitter"></div>
@@ -358,10 +458,11 @@
                 <!-- TempleOS Terminal Tab -->
                 <div class="tab-pane" id="pane-templeos">
                     <div class="templeos-toolbar" id="templeos-toolbar" style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+                        <button id="btn-templeos-safety-launch" class="holyc-quick-btn" style="background: #16a34a; color: white; padding: 4px 8px; font-size: 10px; cursor: pointer; font-weight: bold; border: 1px solid #4ade80;">⚡ Fullscreen Immersion (4-Key Safety Gate)</button>
                         <button class="holyc-quick-btn" data-app="flightsim" style="background: #0284c7; color: white; padding: 4px 8px; font-size: 10px; cursor: pointer;">✈️ 3D FlightSim (Talons)</button>
                         <button class="holyc-quick-btn" data-app="frankenstein" style="background: #b91c1c; color: white; padding: 4px 8px; font-size: 10px; cursor: pointer;">🏰 Castle Frankenstein 3D</button>
-                        <button class="holyc-quick-btn" data-app="godword" style="background: #ca8a04; color: white; padding: 4px 8px; font-size: 10px; cursor: pointer;">🎲 GodWord Oracle</button>
-                        <a href="templeos.html" target="_blank" style="background: #4338ca; color: white; padding: 4px 8px; font-size: 10px; text-decoration: none; border-radius: 2px;">🖥️ Fullscreen Desktop ↗</a>
+                        <button class="holyc-quick-btn" data-app="godword" id="btn-templeos-godword" style="background: #ca8a04; color: white; padding: 4px 8px; font-size: 10px; cursor: pointer;">🎲 GodWord Oracle (Wisdom)</button>
+                        <a href="templeos.html" target="_blank" style="background: #4338ca; color: white; padding: 4px 8px; font-size: 10px; text-decoration: none; border-radius: 2px;">🖥️ Standalone Tab ↗</a>
                         <button class="holyc-quick-btn" data-code='"Hello from HolyC!\n";'>📜 Hello World</button>
                         <button class="holyc-quick-btn" data-code='Dir;'>📁 Dir</button>
                         <button class="holyc-quick-btn" data-code='Cls;'>🧹 Clear</button>

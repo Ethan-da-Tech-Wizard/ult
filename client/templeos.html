@@ -251,7 +251,8 @@
         <button class="menu-item" onclick="playChiptune();">F6 Beep/Song</button>
         <button class="menu-item" onclick="clearTerminal();">Ctrl+Alt+C Cls</button>
         <span style="flex: 1;"></span>
-        <a href="/" class="menu-item action" style="text-decoration: none;">&larr; Return to 8-Bit JRPG Game</a>
+        <span style="background: #000055; color: #fde047; padding: 2px 8px; font-size: 11px; border: 1px solid #ffffff; margin-right: 8px;">Exit Chord: Ctrl+Alt+Shift+Esc</span>
+        <button class="menu-item action" onclick="exitTempleOs();" style="cursor: pointer; text-decoration: none;">&larr; Exit to JRPG</button>
     </div>
 
     <!-- Main Workspace -->
@@ -674,6 +675,31 @@ Song();`
                 evalHolyC(val);
             }
         });
+
+        function exitTempleOs() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "TEMPLEOS_EXIT" }, "*");
+            } else {
+                window.location.href = "/";
+            }
+        }
+
+        // 4-Key Emergency Exit Chord (Ctrl + Alt + Shift + Esc or Ctrl + Alt + Shift + Q)
+        window.addEventListener("keydown", (e) => {
+            if (e.ctrlKey && e.altKey && e.shiftKey && (e.key === "Escape" || e.code === "Escape" || e.key === "q" || e.key === "Q")) {
+                e.preventDefault();
+                e.stopPropagation();
+                exitTempleOs();
+            }
+        }, true);
+
+        // Auto-run app if specified in URL query
+        const urlParams = new URLSearchParams(window.location.search);
+        const autoApp = urlParams.get("app");
+        if (autoApp && PRESETS[autoApp]) {
+            loadPreset(autoApp);
+            setTimeout(executeEditor, 100);
+        }
 
         // Global hotkeys (F5 to run, F1 for help, F3 for godword)
         window.addEventListener("keydown", (e) => {

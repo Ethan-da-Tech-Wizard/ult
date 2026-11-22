@@ -977,6 +977,31 @@ const NPCS = {
             sprite: "🏛️",
             dialogue: "This is a Shrine of Terry the Divine Compiler. Long ago, he spoke directly to the bare metal, bypassing the monopolies' closed servers entirely. The shrine hums with raw 64-bit energy. Leave an offering of clean code.",
             options: [
+                {
+                    text: "⚡ Hot-Port to Fullscreen TempleOS (Safety Gate)",
+                    action: () => {
+                        hideDialogue();
+                        openTempleOsSafetyWizard();
+                    }
+                },
+                {
+                    text: "🔮 Consult GodWord Oracle (Wisdom / Clout)",
+                    action: () => {
+                        const words = [
+                            "SANCTUARY", "COMPASSION", "RADIANCE", "COVENANT", "FIRMAMENT", "REJOICE",
+                            "TABERNACLE", "PROVIDENCE", "GENESIS", "SOVEREIGN", "ARK", "ANOINTED",
+                            "RIGHTEOUS", "CHERUBIM", "SERAPHIM", "GLORY", "ALTAR", "TEMPLE", "RELIC",
+                            "GRACE", "WISDOM", "LIBERTY", "ETERNITY", "SALVATION", "BEACON", "SHEPHERD"
+                        ];
+                        const pick1 = words[Math.floor(Math.random() * words.length)];
+                        const pick2 = words[Math.floor(Math.random() * words.length)];
+                        try { if (typeof playSfx === "function") playSfx("blessing"); } catch(e) {}
+                        showDialogue(
+                            "Deity Terry Shrine",
+                            `The shrine hums at 115,200 baud with divine pseudo-random clout.\n\nGodWord Oracle: "${pick1} ${pick2}"\n\nTerry's Voice: "An authentic operating system gives you the source code, single-pass compiles to bare metal, and answers to no corporate landlord. Refuse all layers that separate you from the truth."`
+                        );
+                    }
+                },
                 { text: "Inspect Shrine", reply: "The stone altar hums. A loopback connection is active on port 4444. An inscription reads: 'God said he speaks to me through the random number generator. I'm honestly not ruling it out.' — Terry, 2005" },
                 { text: "Pray at shrine", reply: "You offer a perfectly formatted function with comprehensive docstrings. The shrine glows warmly. A single gold coin materializes from ring-0 memory. Terry approves." },
                 { text: "Read inscriptions", reply: "'Run your own server. Own your own weights. If you need 800 dependencies to print Hello World, you have failed as a civilization.'" }
@@ -8160,6 +8185,11 @@ Psalm();`
         }
 
         let jsCode = trimmed
+            // Convert HolyC function signatures: U0 FuncName(...) -> function FuncName(...)
+            .replace(/\b(U0|I64|F64|U8|Bool)\s+([a-zA-Z_]\w*)\s*\(/g, "function $2(")
+            // Convert bare strings at statement level: "msg\n"; -> Print("$2");
+            .replace(/(^|;|{)\s*"([^"]*)"\s*;/g, '$1 Print("$2");')
+            // Variable declarations: I64 x = 10; -> let x = 10;
             .replace(/\b(U0|I64|F64|U8|Bool)\s+(\*?\s*[a-zA-Z_]\w*)/g, (match, type, name) => {
                 const varName = name.replace("*", "").trim();
                 return `let ${varName}`;
@@ -9395,10 +9425,167 @@ window.openDoomArcade = openDoomArcade;
 window.closeDoomArcade = closeDoomArcade;
 window.isDoomActive = isDoomActive;
 
-// Start-up sequence on window load: bind delegated handlers, dev reload, load and apply settings, first
-// draw, audio object, splitter, fetch the newest save from the server, prologue, load chapter 0 code,
-// build the codex, quest tree, library and diagnostics, then redraw the map every 700 ms while idle so NPC
-// patrols and the objective pulse animate.
+// TempleOS 4-Step Safety Confirmation Wizard & Fullscreen Overlay Controller
+let currentTempleOsStep = 1;
+
+function openTempleOsSafetyWizard() {
+    currentTempleOsStep = 1;
+    updateTempleOsWizardUI();
+    const modal = document.getElementById("templeos-safety-modal");
+    if (modal) modal.classList.remove("hidden");
+    try { if (typeof playSfx === "function") playSfx("menu"); } catch(e) {}
+}
+
+function closeTempleOsSafetyWizard() {
+    const modal = document.getElementById("templeos-safety-modal");
+    if (modal) modal.classList.add("hidden");
+}
+
+function updateTempleOsWizardUI() {
+    for (let i = 1; i <= 4; i++) {
+        const stepEl = document.getElementById(`safety-step-${i}`);
+        const dotEl = document.getElementById(`dot-step-${i}`);
+        if (stepEl) {
+            if (i === currentTempleOsStep) stepEl.classList.remove("hidden");
+            else stepEl.classList.add("hidden");
+        }
+        if (dotEl) {
+            dotEl.classList.remove("active", "completed");
+            if (i === currentTempleOsStep) dotEl.classList.add("active");
+            else if (i < currentTempleOsStep) dotEl.classList.add("completed");
+        }
+    }
+
+    const backBtn = document.getElementById("safety-wizard-back-btn");
+    const nextBtn = document.getElementById("safety-wizard-next-btn");
+    const launchBtn = document.getElementById("safety-wizard-launch-btn");
+
+    if (backBtn) {
+        if (currentTempleOsStep > 1) backBtn.classList.remove("hidden");
+        else backBtn.classList.add("hidden");
+    }
+
+    if (nextBtn && launchBtn) {
+        if (currentTempleOsStep < 4) {
+            nextBtn.classList.remove("hidden");
+            launchBtn.classList.add("hidden");
+        } else {
+            nextBtn.classList.add("hidden");
+            launchBtn.classList.remove("hidden");
+        }
+    }
+}
+
+function advanceTempleOsWizard() {
+    if (currentTempleOsStep === 3) {
+        const chkPhone = document.getElementById("safety-check-phone");
+        const chkUnderstand = document.getElementById("safety-check-understand");
+        if (!chkPhone?.checked || !chkUnderstand?.checked) {
+            alert("Please check both confirmation boxes acknowledging you have recorded the exit chord (Ctrl + Alt + Shift + Esc) on your phone or notes before entering fullscreen.");
+            return;
+        }
+    }
+    if (currentTempleOsStep < 4) {
+        currentTempleOsStep++;
+        updateTempleOsWizardUI();
+        try { if (typeof playSfx === "function") playSfx("menu"); } catch(e) {}
+    }
+}
+
+function rewindTempleOsWizard() {
+    if (currentTempleOsStep > 1) {
+        currentTempleOsStep--;
+        updateTempleOsWizardUI();
+        try { if (typeof playSfx === "function") playSfx("menu"); } catch(e) {}
+    }
+}
+
+function launchTempleOsFullscreen() {
+    closeTempleOsSafetyWizard();
+    const overlay = document.getElementById("templeos-fullscreen-overlay");
+    const iframe = document.getElementById("templeos-fullscreen-iframe");
+    if (overlay && iframe) {
+        overlay.classList.remove("hidden");
+        iframe.src = "templeos.html?fullscreen=1";
+        try { if (typeof playSfx === "function") playSfx("blessing"); } catch(e) {}
+    }
+}
+
+function closeTempleOsFullscreen() {
+    const overlay = document.getElementById("templeos-fullscreen-overlay");
+    const iframe = document.getElementById("templeos-fullscreen-iframe");
+    if (overlay) {
+        overlay.classList.add("hidden");
+    }
+    if (iframe) {
+        iframe.src = "about:blank";
+    }
+    drawMap();
+    showAutosaveIndicator("Returned to Outpost Zero");
+}
+
+function initTempleOsSafetySystem() {
+    const closeX = document.getElementById("safety-wizard-close-x");
+    const cancelBtn = document.getElementById("safety-wizard-cancel-btn");
+    const backBtn = document.getElementById("safety-wizard-back-btn");
+    const nextBtn = document.getElementById("safety-wizard-next-btn");
+    const launchBtn = document.getElementById("safety-wizard-launch-btn");
+    const overlayExitBtn = document.getElementById("templeos-overlay-exit-btn");
+    const safetyLaunchBtn = document.getElementById("btn-templeos-safety-launch");
+    const godwordBtn = document.getElementById("btn-templeos-godword");
+
+    if (closeX) closeX.addEventListener("click", closeTempleOsSafetyWizard);
+    if (cancelBtn) cancelBtn.addEventListener("click", closeTempleOsSafetyWizard);
+    if (backBtn) backBtn.addEventListener("click", rewindTempleOsWizard);
+    if (nextBtn) nextBtn.addEventListener("click", advanceTempleOsWizard);
+    if (launchBtn) launchBtn.addEventListener("click", launchTempleOsFullscreen);
+    if (overlayExitBtn) overlayExitBtn.addEventListener("click", closeTempleOsFullscreen);
+    if (safetyLaunchBtn) safetyLaunchBtn.addEventListener("click", openTempleOsSafetyWizard);
+
+    if (godwordBtn) {
+        godwordBtn.addEventListener("click", () => {
+            const vocabulary = [
+                "SANCTUARY", "COMPASSION", "RADIANCE", "COVENANT", "FIRMAMENT", "REJOICE",
+                "TABERNACLE", "PROVIDENCE", "GENESIS", "SOVEREIGN", "ARK", "ANOINTED",
+                "RIGHTEOUS", "CHERUBIM", "SERAPHIM", "GLORY", "ALTAR", "TEMPLE", "RELIC",
+                "GRACE", "WISDOM", "LIBERTY", "ETERNITY", "SALVATION", "BEACON", "SHEPHERD"
+            ];
+            const words = [];
+            for (let i = 0; i < 4; i++) {
+                words.push(vocabulary[Math.floor(Math.random() * vocabulary.length)]);
+            }
+            const out = document.getElementById("templeos-output");
+            if (out) {
+                out.innerHTML += `\n[GodWord Wisdom] "${words.join(" ")}"\n`;
+                out.scrollTop = out.scrollHeight;
+            }
+            try { if (typeof playSfx === "function") playSfx("blessing"); } catch(e) {}
+        });
+    }
+
+    // Capture-phase 4-Key Universal Emergency Exit Chord:
+    // Ctrl + Alt + Shift + Esc  or  Ctrl + Alt + Shift + Q
+    window.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.altKey && e.shiftKey && (e.key === "Escape" || e.code === "Escape" || e.key === "q" || e.key === "Q")) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeTempleOsFullscreen();
+        }
+    }, true);
+
+    // Cross-frame message handler for inner TempleOS frame
+    window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "TEMPLEOS_EXIT") {
+            closeTempleOsFullscreen();
+        }
+    });
+}
+
+window.openTempleOsSafetyWizard = openTempleOsSafetyWizard;
+window.closeTempleOsSafetyWizard = closeTempleOsSafetyWizard;
+window.launchTempleOsFullscreen = launchTempleOsFullscreen;
+window.closeTempleOsFullscreen = closeTempleOsFullscreen;
+
 // Startup Bootstrap
 window.addEventListener("load", () => {
     initEventDelegation();
@@ -9417,6 +9604,8 @@ window.addEventListener("load", () => {
     renderLibrary();
     renderSaveStatus();
     runWiringDiagnostics();
+    initTempleOSAppLaunchers();
+    initTempleOsSafetySystem();
 
     // Sprite Studio Quick Button & Init
     const openSpriteBtn = document.getElementById("open-sprite-studio-btn");
