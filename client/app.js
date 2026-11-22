@@ -9605,6 +9605,14 @@ window.addEventListener("load", () => {
     initTempleOSAppLaunchers();
     initTempleOsSafetySystem();
 
+    // DOOM Arcade Quick Button
+    const openDoomBtn = document.getElementById("open-doom-arcade-btn");
+    if (openDoomBtn) {
+        openDoomBtn.addEventListener("click", () => {
+            openDoomArcade();
+        });
+    }
+
     // Sprite Studio Quick Button & Init
     const openSpriteBtn = document.getElementById("open-sprite-studio-btn");
     if (openSpriteBtn) {
