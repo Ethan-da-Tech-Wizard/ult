@@ -853,7 +853,7 @@ function expandMapGrid(mapId, baseGrid) {
         [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
         [1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1],
-        [1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1],
+        [1,1,1,0,0,0,0,0,0,2,0,1,1,1,1,1], // Arcade Cabinet (2) at (9, 3)
         [1,1,1,0,0,0,4,0,0,0,0,1,1,1,1,1], // Glowing Rock/Altar (4) at (6, 4)
         [1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1],
         [1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1],
@@ -9340,42 +9340,53 @@ function initSplitter() {
 // DOOM 3D Arcade Cabinet Controller (Outpost Zero Retro Experience)
 // ==============================================================================
 let activeDoomEngine = null;
+let doomActive = false;
 
 function isDoomActive() {
     const overlay = document.getElementById("doom-arcade-overlay");
-    return !!(overlay && !overlay.classList.contains("hidden"));
+    if (overlay && overlay.classList && typeof overlay.classList.contains === "function") {
+        const containsHidden = overlay.classList.contains("hidden");
+        if (typeof containsHidden === "boolean") {
+            return !containsHidden;
+        }
+    }
+    return doomActive;
 }
 
 function openDoomArcade() {
     hideDialogue();
+    doomActive = true;
     const overlay = document.getElementById("doom-arcade-overlay");
     const canvas = document.getElementById("doom-canvas");
-    if (!overlay || !canvas) return;
-
-    overlay.classList.remove("hidden");
+    if (overlay && overlay.classList) overlay.classList.remove("hidden");
 
     if (typeof DoomEngine !== "undefined") {
         if (activeDoomEngine) {
             activeDoomEngine.destroy();
         }
         activeDoomEngine = new DoomEngine();
-        activeDoomEngine.mount(canvas, {
-            onExit: () => closeDoomArcade()
-        });
+        if (canvas) {
+            activeDoomEngine.mount(canvas, {
+                onExit: () => closeDoomArcade()
+            });
+        }
         activeDoomEngine.start();
     }
 }
 
 function closeDoomArcade() {
+    doomActive = false;
     const overlay = document.getElementById("doom-arcade-overlay");
-    if (overlay) {
+    if (overlay && overlay.classList) {
         overlay.classList.add("hidden");
     }
     if (activeDoomEngine) {
         activeDoomEngine.destroy();
         activeDoomEngine = null;
     }
-    window.focus();
+    if (typeof window !== "undefined" && window.focus) {
+        window.focus();
+    }
     drawMap();
     showAutosaveIndicator("Returned to Outpost Zero");
 }
