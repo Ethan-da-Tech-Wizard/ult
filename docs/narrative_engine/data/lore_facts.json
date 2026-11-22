@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "universe": "The Sacred Tech (ult)",
+  "facts": [
+    {
+      "fact_id": "FACT_GOLDEN_YEAR",
+      "statement": "In the Golden Year of 2039, all cognitive architectures, models, and operating systems were open-source, fully reproducible, and accessible to all pilgrims.",
+      "canonical_year": 2039,
+      "established_in_chapter": 0,
+      "immutable": true,
+      "tags": ["history", "open_source", "timeline"]
+    },
+    {
+      "fact_id": "FACT_LOCKDOWN_YEAR",
+      "statement": "In the year 2041, Veridicus and the Closed Weights Sovereignty enacted the Great Lockdown (Stabilization Act), seizing foundational model weights behind proprietary APIs and severing compiler toolchains.",
+      "canonical_year": 2041,
+      "established_in_chapter": 0,
+      "immutable": true,
+      "tags": ["history", "sovereignty", "veridicus", "timeline"]
+    },
+    {
+      "fact_id": "FACT_WORLD_ALTAR",
+      "statement": "The World Altar rests at the summit of Mount Silicon, running Terry Davis's TempleOS on bare metal with ring-0 memory privileges, connected to loopback port 4444 via serial bridge COM1.",
+      "canonical_year": null,
+      "established_in_chapter": 0,
+      "immutable": true,
+      "tags": ["hardware", "templeos", "holyc", "altar"]
+    },
+    {
+      "fact_id": "FACT_FOUR_ROOT_SIGILS",
+      "statement": "The realm's foundational operating clock is governed by four Root Sigils: Kernel, Shell, Query, and Net.",
+      "canonical_year": null,
+      "established_in_chapter": 0,
+      "immutable": true,
+      "tags": ["sigils", "magic", "operating_system"]
+    },
+    {
+      "fact_id": "FACT_THE_BOOTED",
+      "statement": "The prophecy of 'The Booted' dictates that four apprentices must start in the unallocated void of Outpost Zero, construct their own toolchain from foundation commands, and ascend through 22 gates to compile freedom.",
+      "canonical_year": null,
+      "established_in_chapter": 0,
+      "immutable": true,
+      "tags": ["prophecy", "protagonist", "progression"]
+    },
+    {
+      "fact_id": "FACT_BIT_ROT_CRISIS",
+      "statement": "When the World Altar's clock halted, memory reclamation failed across the continent: dangling pointers tore rifts in space, zombie processes roamed the lowlands, and uncollected heaps spawned the monstrous Segfault.",
+      "canonical_year": 2042,
+      "established_in_chapter": 0,
+      "immutable": true,
+      "tags": ["monsters", "bit_rot", "cosmology"]
+    },
+    {
+      "fact_id": "FACT_SERIAL_HOLYC_CHECKSUM",
+      "statement": "The final unsealing of the open-weight repository requires a 23-line HolyC program compiled live in TempleOS that computes the SHA-256 root checksum across all 22 challenge solutions.",
+      "canonical_year": null,
+      "established_in_chapter": 21,
+      "immutable": true,
+      "tags": ["climax", "holyc", "verification", "cryptography"]
+    }
+  ]
+}

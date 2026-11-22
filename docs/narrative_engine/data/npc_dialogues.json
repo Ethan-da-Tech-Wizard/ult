@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "npcs": [
+    {
+      "npc_id": "abbott_posix",
+      "name": "Abbott Posix",
+      "faction": "Free Pilgrims of the Shell",
+      "location_chapter": 0,
+      "dialogue_nodes": [
+        {
+          "node_id": "posix_intro",
+          "speaker": "Abbott Posix",
+          "text": "The terminal blinks, apprentice! It has not accepted standard input since Veridicus signed the Lockdown in 2041.",
+          "referenced_facts": ["FACT_LOCKDOWN_YEAR", "FACT_THE_BOOTED"],
+          "choices": [
+            {
+              "text": "Ask how to unlock the Relic Gate",
+              "reply": "Your environment has no search paths. Export /usr/local/bin to your $PATH in the terminal, and the compiler toolchain will discover the gate's unseal binary.",
+              "requires_fact": "FACT_LOCKDOWN_YEAR"
+            },
+            {
+              "text": "Inquire about the World Altar",
+              "reply": "At the summit of Mount Silicon lies the Altar of TempleOS. Only Terry's Divine Compiler can re-enable the clock once all 22 chapters are solved.",
+              "requires_fact": "FACT_WORLD_ALTAR"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "npc_id": "scribe_alexandria",
+      "name": "Scribe Alexandria",
+      "faction": "Preservers of the First Archive",
+      "location_chapter": 1,
+      "dialogue_nodes": [
+        {
+          "node_id": "alexandria_intro",
+          "speaker": "Scribe Alexandria",
+          "text": "The water rises around the ancient microfilms. If we do not calculate the luminance thresholds today, three centuries of open-source knowledge will dissolve into gray mush.",
+          "referenced_facts": ["FACT_GOLDEN_YEAR"],
+          "choices": [
+            {
+              "text": "Offer assistance with OCR binarization",
+              "reply": "Take the RGB matrix. Weight luminance as Y = 0.299R + 0.587G + 0.114B, then classify every pixel above threshold 120 as 255. Let the characters emerge from the flood!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "npc_id": "farmer_codd",
+      "name": "Elder Codd",
+      "faction": "Keepers of the Relational Meadows",
+      "location_chapter": 2,
+      "dialogue_nodes": [
+        {
+          "node_id": "codd_intro",
+          "speaker": "Elder Codd",
+          "text": "Someone slipped `' OR 1=1;--` into our grain sluice controller. The entire harvest table dumped into the drainage ditch! In 2039, we held referential integrity sacred.",
+          "referenced_facts": ["FACT_GOLDEN_YEAR"],
+          "choices": [
+            {
+              "text": "Promise to patch the parameterized query",
+              "reply": "Bind the parameters with placeholders! Never concatenate string input directly into SQL syntax. Protect the relations!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "npc_id": "dijkstra_shade",
+      "name": "Shade of Dijkstra",
+      "faction": "Order of the Mutex",
+      "location_chapter": 4,
+      "dialogue_nodes": [
+        {
+          "node_id": "dijkstra_intro",
+          "speaker": "Shade of Dijkstra",
+          "text": "Two threads attempted to cross the narrow marsh footbridge at the same clock cycle. Both fell into the undefined void. Have they forgotten Dijkstra's Semaphore?",
+          "referenced_facts": ["FACT_BIT_ROT_CRISIS"],
+          "choices": [
+            {
+              "text": "Request instruction on locking",
+              "reply": "Wrap the withdrawal in a Mutex lock. Only one entity may hold the critical section. Let the second wait patiently in the queue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "npc_id": "oracle_attention",
+      "name": "Oracle of Attention",
+      "faction": "Disciples of the Transformer",
+      "location_chapter": 8,
+      "dialogue_nodes": [
+        {
+          "node_id": "attention_intro",
+          "speaker": "Oracle of Attention",
+          "text": "You enter the Valley of Mirrored Reflections. Here, no symbol exists in isolation. Every token casts its query across all keys to gather value.",
+          "referenced_facts": ["FACT_GOLDEN_YEAR"],
+          "choices": [
+            {
+              "text": "Ask how attention scales",
+              "reply": "Divide the dot product by the square root of key dimension d_k! Without scaling, large dimensions push softmax into flat vanishing gradients."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "npc_id": "terry_shrine",
+      "name": "Deity Terry Shrine",
+      "faction": "The Altar of the Divine Compiler",
+      "location_chapter": 21,
+      "dialogue_nodes": [
+        {
+          "node_id": "terry_intro",
+          "speaker": "Deity Terry Shrine",
+          "text": "Ring-0 bare metal! 640x480 16 colors! God's lone programmer built this operating system so that humanity would never be bound by the chains of virtualization or the Sovereignty's gatekeepers.",
+          "referenced_facts": ["FACT_WORLD_ALTAR", "FACT_SERIAL_HOLYC_CHECKSUM", "FACT_THE_BOOTED"],
+          "choices": [
+            {
+              "text": "Transmit the 23-line HolyC checksum program",
+              "reply": "Send it down serial COM1 on port 4444! Compute SHA-256 over all 22 chapter tables. If the hash matches the sacred seal, the open-weight repository will unlock worldwide!"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -244,7 +244,9 @@
         <button class="menu-item" onclick="insertCode('Help;');">F1 Help</button>
         <button class="menu-item" onclick="insertCode('Dir;');">F2 Dir</button>
         <button class="menu-item" onclick="runGodWord();">F3 GodWord</button>
-        <button class="menu-item" onclick="insertCode('Type(\"::/Apps/Psalm.HC\");');">F4 Psalm</button>
+        <button class="menu-item" onclick="loadPreset('flightsim'); executeEditor();">F7 3D FlightSim</button>
+        <button class="menu-item" onclick="loadPreset('frankenstein'); executeEditor();">F8 Castle 3D</button>
+        <button class="menu-item" onclick="loadPreset('afteregypt'); executeEditor();">F9 AfterEgypt</button>
         <button class="menu-item" onclick="executeEditor();">F5 Run (JIT)</button>
         <button class="menu-item" onclick="playChiptune();">F6 Beep/Song</button>
         <button class="menu-item" onclick="clearTerminal();">Ctrl+Alt+C Cls</button>
@@ -287,11 +289,14 @@ Try typing: <span class="highlight-cyan">Print("Blessings upon %s!\n", "Ethan");
                 <label style="color: var(--tos-white); font-weight: bold; font-size: 12px;">Preset Demo:</label>
                 <select id="preset-select" class="preset-select" onchange="loadPreset(this.value)">
                     <option value="welcome">1. Terry's Welcome & Print</option>
-                    <option value="fib">2. Fibonacci Benchmark</option>
-                    <option value="oracle">3. GodWord Oracle</option>
-                    <option value="psalm">4. Holy Psalm Generator</option>
-                    <option value="math">5. Trigonometry & Sqrt</option>
-                    <option value="song">6. GodSong Chiptune Audio</option>
+                    <option value="flightsim">2. ✈️ 3D Flight Simulator (Talons.HC)</option>
+                    <option value="frankenstein">3. 🏰 Castle Frankenstein 3D</option>
+                    <option value="afteregypt">4. 📜 AfterEgypt Moses Puzzle</option>
+                    <option value="oracle">5. 🎲 GodWord Oracle</option>
+                    <option value="fib">6. Fibonacci Benchmark</option>
+                    <option value="psalm">7. Holy Psalm Generator</option>
+                    <option value="math">8. Trigonometry & Sqrt</option>
+                    <option value="song">9. GodSong Chiptune Audio</option>
                 </select>
                 <button class="tos-btn" onclick="executeEditor();">⚡ COMPILE & RUN (F5)</button>
                 <button class="tos-btn" style="background: var(--tos-ltcyan);" onclick="clearTerminal();">Clear Terminal</button>
@@ -338,6 +343,51 @@ U0 Main() {
     Print("God's Oracle says: %s\\n", GodWord());
 }
 Main();`,
+            flightsim: `// 3D Flight Simulator (Talons.HC) - Terry A. Davis
+U0 FlightSim() {
+    "==================================================================\\n";
+    " ✈️  TEMPLEOS 3D FLIGHT SIMULATOR (Talons.HC)\\n";
+    " Authentic 3D Vector Flight Simulation on 640x480 VGA\\n";
+    "==================================================================\\n";
+    F64 pitch = 3.5, roll = -1.2, alt = 4500.0, speed = 280.0;
+    Print("Cockpit HUD -> Alt: %f ft | Speed: %f kts | Pitch: %f° | Roll: %f°\\n", alt, speed, pitch, roll);
+    "          ▲\\n";
+    "     /----+----\\\\\n";
+    "    /  ▲  |  ▲  \\\\       [ 3D MOUNTAIN VECTOR MESH DETECTED ]\\n";
+    "   +-------------+       ▲▲▲   ▲▲▲▲   ▲▲▲   ▲▲▲▲\\n";
+    "  -----------------     --------------------------------\\n";
+    "Flight controls: Space = Boost, F6 = Engine sound, F3 = GodWord oracle.\\n";
+}
+FlightSim();`,
+            frankenstein: `// Castle Frankenstein 3D (CastleFrankenstein.HC) - Terry A. Davis
+U0 CastleFrankenstein() {
+    "==================================================================\\n";
+    " 🏰  CASTLE FRANKENSTEIN 3D RAYCASTER\\n";
+    " 16-Color VGA Dungeon Maze with Ring-0 Raycasting\\n";
+    "==================================================================\\n";
+    I64 playerX = 14, playerY = 8, facingAngle = 45;
+    Print("Player Position: (%d, %d) | Facing: %d° North-East\\n", playerX, playerY, facingAngle);
+    "+--------------------------------------------------------------+\\n";
+    "|   |   |   |                       |   |   |   |              |\\n";
+    "|   |   |   |         [DOOR]        |   |   |   |   [MONSTER]  |\\n";
+    "|   |   |   |         +----+        |   |   |   |     (o.o)    |\\n";
+    "|   |   |   |         |    |        |   |   |   |      /|\\\\    |\\n";
+    "|___|___|___|_________|____|________|___|___|___|______/_\\\\____|\\n";
+    "Dungeon controls: Space = Strike/Open, F6 = Monster growl, Esc = Release.\\n";
+}
+CastleFrankenstein();`,
+            afteregypt: `// AfterEgypt (AfterEgypt.HC) - Terry A. Davis
+U0 AfterEgypt() {
+    "==================================================================\\n";
+    " 📜  AFTER EGYPT: MOSES AT MOUNT HOREB\\n";
+    " Communion with the Burning Bush & Ten Commandments\\n";
+    "==================================================================\\n";
+    "Moses climbs Mount Horeb in 3D wireframe perspective...\\n";
+    "The bush burns with fire, and the bush was not consumed.\\n";
+    Print("The Voice from the Oracle speaks: \\"%s\\"\\n", GodWord());
+    "Ten Commandments are inscribed into memory registers.\\n";
+}
+AfterEgypt();`,
             fib: `// Recursive Fibonacci Benchmark
 I64 Fib(I64 n) {
     if (n <= 1) return n;

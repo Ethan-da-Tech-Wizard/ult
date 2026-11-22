@@ -58,6 +58,8 @@ let player = {
     x: 8,
     y: 7,
     direction: 'down',
+    facing: 'down',
+    walkFrame: 0,
     gold: 200,
     tokens: 100,
     activeLead: 'Low-Level Optimizer',
@@ -148,7 +150,7 @@ let secretInteractCount = 0;
 // Visual (sub-tile) player position used for smooth tile-to-tile tweening.
 // Logical position stays in player.x/y; this lags behind by up to one tile.
 const playerVisual = { x: 8, y: 7 };
-const TWEEN_TILES_PER_SEC = 9;
+const TWEEN_TILES_PER_SEC = 5.5;
 
 // Sprites are 8x8 strings; each character is a colour key (see the palette in drawPixelSprite) and '.'
 // means transparent. Each sprite is scaled by TILE_SIZE/8 when drawn.
@@ -3500,8 +3502,7 @@ function findShopItem(itemId) {
 }
 
 // Opens the shop overlay (#inventory-overlay) with one Buy button per catalogue item. The buttons carry
-// data-item-id and are handled by the delegated click listener in initEventDelegation(), so there are no
-// inline handlers.
+// Opens the 3-pane retro shop overlay (#inventory-overlay) with merchant portrait, catalog and inspection card.
 function openShop(shopName = "Outpost Supply") {
     const overlay = document.getElementById("inventory-overlay");
     const title = document.getElementById("inventory-title");
@@ -3510,15 +3511,78 @@ function openShop(shopName = "Outpost Supply") {
     if (dialogueActive) hideDialogue();
 
     title.innerText = shopName;
-    content.innerHTML = SHOP_ITEMS.map(item => `
-        <div class="inventory-row">
-            <div>
-                <strong>${item.name} - ${item.price} Gold</strong>
-                <span>${item.desc}</span>
+    const isSmith = shopName.toLowerCase().includes("smith") || shopName.toLowerCase().includes("outpost");
+    const portraitRole = isSmith ? "smith" : "cassia";
+    const shopkeeperName = isSmith ? "Compiler Smith" : "Scribe Cassia";
+    const quote = isSmith ?
+        "\"The gate remains shut until your binaries compile. Equip iron before entering the wilderness!\"" :
+        "\"Knowledge is power, but a sturdy shield prevents segmentation faults.\"";
+
+    const selectedItem = SHOP_ITEMS[0];
+
+    content.innerHTML = `
+        <div class="retro-shop-container">
+            <div class="shop-portrait-pane">
+                <canvas id="shopkeeper-portrait-canvas" class="shopkeeper-canvas-box" width="64" height="64"></canvas>
+                <strong style="color: #38bdf8; font-size: 10px;">${shopkeeperName}</strong>
+                <span class="shopkeeper-quote">${quote}</span>
+                <div class="shop-gold-display">💰 Gold: <span id="shop-player-gold">${player.gold}</span></div>
             </div>
-            <button class="buy-shop-item-btn" data-item-id="${item.id}">Buy</button>
+            <div class="shop-catalog-pane" id="shop-catalog-list">
+                ${SHOP_ITEMS.map((item, idx) => `
+                    <div class="shop-item-row ${idx === 0 ? 'selected' : ''}" data-item-id="${item.id}">
+                        <div>
+                            <div class="shop-item-name">${item.name}</div>
+                            <div style="font-size: 9px; color: #94a3b8;">${item.price <= 40 ? 'Consumable' : 'Equipment'}</div>
+                        </div>
+                        <div class="shop-item-cost">🪙 ${item.price}g</div>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="shop-card-pane" id="shop-card-display">
+                <div class="shop-card-icon">⚔️</div>
+                <div class="shop-card-title">${selectedItem.name}</div>
+                <div class="shop-card-stats">▲ +15 Stat Power</div>
+                <div class="shop-card-desc">${selectedItem.desc}</div>
+                <button class="shop-card-buy-btn buy-shop-item-btn" data-item-id="${selectedItem.id}">Purchase (${selectedItem.price}g)</button>
+            </div>
         </div>
-    `).join("");
+    `;
+
+    setTimeout(() => {
+        const pCanvas = document.getElementById("shopkeeper-portrait-canvas");
+        if (pCanvas && typeof PixelForge !== 'undefined') {
+            const pCtx = pCanvas.getContext('2d');
+            const port = PixelForge.getPortrait(portraitRole);
+            pCtx.drawImage(port, 0, 0, 64, 64);
+        }
+    }, 10);
+
+    // Item selection handler
+    const rows = content.querySelectorAll(".shop-item-row");
+    rows.forEach(r => {
+        r.addEventListener("click", () => {
+            rows.forEach(x => x.classList.remove("selected"));
+            r.classList.add("selected");
+            const itemId = r.getAttribute("data-item-id");
+            const it = findShopItem(itemId);
+            if (it) {
+                const cardDisplay = document.getElementById("shop-card-display");
+                if (cardDisplay) {
+                    const icon = (it.name.includes("Potion") || it.name.includes("Tonic")) ? "🧪" :
+                                 (it.name.includes("Spray")) ? "💨" : "🛡️";
+                    cardDisplay.innerHTML = `
+                        <div class="shop-card-icon">${icon}</div>
+                        <div class="shop-card-title">${it.name}</div>
+                        <div class="shop-card-stats">▲ +15 Utility Power</div>
+                        <div class="shop-card-desc">${it.desc}</div>
+                        <button class="shop-card-buy-btn buy-shop-item-btn" data-item-id="${it.id}">Purchase (${it.price}g)</button>
+                    `;
+                }
+            }
+        });
+    });
+
     overlay.classList.remove("hidden");
 }
 
@@ -4481,6 +4545,14 @@ function getTileColor(tile, mapId) {
 // letters P/N and adds grid lines (an accessibility/retro option).
 // Called after every move, from the animation loop and from many UI handlers; it is cheap enough (about
 // 17x15 tiles) to redraw whole.
+// Classifies chapter maps into 4 visual biomes (town, interior, overworld, cave)
+function getBiomeForMap(mapId) {
+    if (mapId === 0 || mapId === 19 || mapId === 20) return "town";
+    if (mapId === 1 || mapId === 21) return "interior";
+    if (mapId === 6 || mapId === 15 || mapId === 18) return "cave";
+    return "overworld";
+}
+
 // JRPG Overworld Canvas Renderer
 function drawMap() {
     updateUnlockedTabs();
@@ -4515,31 +4587,40 @@ function drawMap() {
             const sx = (c - fracX) * TILE_SIZE;
             const sy = (r - fracY) * TILE_SIZE;
 
-            // Render Tiles based on Color Palette settings
-            if (screenMode === 'monochrome') {
-                ctx.fillStyle = (tile === 1) ? "#555555" : "#aaaaaa";
+            const biome = getBiomeForMap(mapId);
+            const animFrame = Math.floor((Date.now() / 250) % 4);
+            const opened = (tile === 3) ? isChestOpened(mapId, worldX, worldY) : false;
+            const texturedTile = (typeof PixelForge !== 'undefined' && screenMode !== 'monochrome') ?
+                PixelForge.getTile(biome, tile, animFrame, opened) : null;
+
+            if (texturedTile) {
+                ctx.drawImage(texturedTile, sx, sy, TILE_SIZE, TILE_SIZE);
             } else {
-                ctx.fillStyle = getTileColor(tile, mapId);
-            }
+                if (screenMode === 'monochrome') {
+                    ctx.fillStyle = (tile === 1) ? "#555555" : "#aaaaaa";
+                } else {
+                    ctx.fillStyle = getTileColor(tile, mapId);
+                }
 
-            ctx.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
-            if (screenMode === 'monochrome') {
-                ctx.strokeStyle = "#777777";
-                ctx.strokeRect(sx, sy, TILE_SIZE, TILE_SIZE);
-            }
+                ctx.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
+                if (screenMode === 'monochrome') {
+                    ctx.strokeStyle = "#777777";
+                    ctx.strokeRect(sx, sy, TILE_SIZE, TILE_SIZE);
+                }
 
-            // Draw Interactive Entities (Chests, Altars, NPCs)
-            if (tile === 3) {
-                ctx.fillStyle = isChestOpened(mapId, worldX, worldY) ? "#6b7280" : "#d97706";
-                ctx.fillRect(sx + 6, sy + 6, TILE_SIZE - 12, TILE_SIZE - 12);
-            }
+                // Draw Interactive Entities (Chests, Altars, NPCs)
+                if (tile === 3) {
+                    ctx.fillStyle = opened ? "#6b7280" : "#d97706";
+                    ctx.fillRect(sx + 6, sy + 6, TILE_SIZE - 12, TILE_SIZE - 12);
+                }
 
-            if (tile === 4) {
-                // Terminal Rock
-                ctx.fillStyle = "#374151";
-                ctx.fillRect(sx + 4, sy + 4, TILE_SIZE - 8, TILE_SIZE - 8);
-                ctx.fillStyle = "#22c55e";
-                ctx.fillRect(sx + 10, sy + 8, TILE_SIZE - 20, 8);
+                if (tile === 4) {
+                    // Terminal Rock
+                    ctx.fillStyle = "#374151";
+                    ctx.fillRect(sx + 4, sy + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+                    ctx.fillStyle = "#22c55e";
+                    ctx.fillRect(sx + 10, sy + 8, TILE_SIZE - 20, 8);
+                }
             }
         }
     }
@@ -4556,6 +4637,11 @@ function drawMap() {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("P", playerScreenX * TILE_SIZE + TILE_SIZE / 2, playerScreenY * TILE_SIZE + TILE_SIZE / 2);
+    } else if (typeof PixelForge !== 'undefined') {
+        const isMoving = (Math.abs(player.x - playerVisual.x) > 0.05 || Math.abs(player.y - playerVisual.y) > 0.05);
+        const frame = isMoving ? Math.floor(player.walkFrame || 0) : 0;
+        const pSprite = PixelForge.getPlayerSprite(player.facing || 'down', frame);
+        ctx.drawImage(pSprite, playerScreenX * TILE_SIZE, playerScreenY * TILE_SIZE, TILE_SIZE, TILE_SIZE);
     } else {
         drawPixelSprite(SPRITE_PLAYER, playerScreenX, playerScreenY);
     }
@@ -4813,6 +4899,11 @@ function handlePortalTransition(worldX, worldY) {
 function movePlayer(dx, dy) {
     if (dialogueActive || isCombat || isInventoryOpen() || focusMode === 'code' || screenMode === 'dark') return;
     
+    if (dx > 0) player.facing = 'right';
+    else if (dx < 0) player.facing = 'left';
+    else if (dy > 0) player.facing = 'down';
+    else if (dy < 0) player.facing = 'up';
+
     const activeGrid = MAP_GRIDS[player.currentMapId] || MAP_GRIDS[0];
     const newX = player.x + dx;
     const newY = player.y + dy;
@@ -8350,7 +8441,12 @@ let lastHeldMoveAt = 0;
 function tickPlayerTween(dt) {
     const dx = player.x - playerVisual.x;
     const dy = player.y - playerVisual.y;
-    if (dx === 0 && dy === 0) return false;
+    if (dx === 0 && dy === 0) {
+        player.walkFrame = 0;
+        return false;
+    }
+    if (player.walkFrame === undefined) player.walkFrame = 0;
+    player.walkFrame = (player.walkFrame + dt * 8) % 4;
     if (Math.abs(dx) + Math.abs(dy) > 2 || dt <= 0) {
         playerVisual.x = player.x;
         playerVisual.y = player.y;
@@ -8644,9 +8740,40 @@ if (prologueBox) {
 const prologueSkipBtn = document.getElementById("prologue-skip-btn");
 if (prologueSkipBtn) {
     prologueSkipBtn.addEventListener("click", () => {
-        skipPrologue();
+        runGenesisCommand("quick_boot");
     });
 }
+
+const genesisRunBtn = document.getElementById("genesis-run-btn");
+const genesisCmdInput = document.getElementById("genesis-cmd-input");
+if (genesisRunBtn && genesisCmdInput) {
+    genesisRunBtn.addEventListener("click", () => {
+        const val = genesisCmdInput.value.trim();
+        if (val) {
+            runGenesisCommand(val);
+            genesisCmdInput.value = "";
+        }
+    });
+    genesisCmdInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            const val = genesisCmdInput.value.trim();
+            if (val) {
+                runGenesisCommand(val);
+                genesisCmdInput.value = "";
+            }
+        }
+    });
+}
+
+const genesisPills = document.querySelectorAll(".genesis-pill");
+genesisPills.forEach(pill => {
+    pill.addEventListener("click", () => {
+        const cmd = pill.getAttribute("data-cmd");
+        if (cmd) runGenesisCommand(cmd);
+    });
+});
+
+initTempleOSAppLaunchers();
 
 const prologueHolycBtn = document.getElementById("prologue-holyc-btn");
 if (prologueHolycBtn) {
@@ -8900,6 +9027,131 @@ function showPrologueStep() {
     } else {
         if (promptEl) promptEl.classList.add("hidden");
     }
+}
+
+function runGenesisCommand(rawCmd) {
+    const cmd = (rawCmd || "").trim().toLowerCase();
+    const log = document.getElementById("genesis-terminal-log");
+    const appendLog = (txt) => {
+        if (log) {
+            log.innerText += "\n" + txt;
+            log.scrollTop = log.scrollHeight;
+        }
+    };
+
+    appendLog(`genesis:void$ ${rawCmd}`);
+
+    if (cmd === "init_realm()" || cmd === "1" || cmd === "init") {
+        appendLog("[MEM] Allocating 512x448 VRAM buffer at 0xA0000000... OK");
+        appendLog("[RASTER] CRT phosphor wireframe grid locked at 60 Hz.");
+        screenMode = "monochrome";
+        drawMap();
+        try { playSfx("blessing"); } catch(e) {}
+        const p1 = document.querySelector('[data-cmd="init_realm()"]');
+        if (p1) p1.classList.add("completed");
+    } else if (cmd === "light.enable()" || cmd === "2" || cmd === "light") {
+        appendLog("[GPU] Loading 16-color VGA luminescence registers... OK");
+        appendLog("[GPU] Vector lighting pipeline unsealed.");
+        screenMode = "monochrome";
+        drawMap();
+        try { playSfx("menu"); } catch(e) {}
+        const p2 = document.querySelector('[data-cmd="light.enable()"]');
+        if (p2) p2.classList.add("completed");
+    } else if (cmd.includes("world.materialize") || cmd === "3" || cmd === "world") {
+        appendLog("[WORLD] Compiling Outpost Zero procedural tile atlas... OK");
+        appendLog("[WORLD] Cobblestone, timber, and water channels synthesized.");
+        screenMode = "color";
+        drawMap();
+        try { playSfx("level_up"); } catch(e) {}
+        const p3 = document.querySelector('[data-cmd*="world.materialize"]');
+        if (p3) p3.classList.add("completed");
+    } else if (cmd.includes("bind_party") || cmd === "4" || cmd === "party") {
+        appendLog("[ENTITIES] Binding Root Sigils: Kernel-Knight & SQL-Seer... OK");
+        appendLog("[INPUT] Interrupt handlers hooked to WASD / Arrow keys.");
+        appendLog("[BOOT] Reality compilation complete. Entering Outpost Zero!");
+        try { playSfx("victory"); } catch(e) {}
+        const p4 = document.querySelector('[data-cmd*="bind_party"]');
+        if (p4) p4.classList.add("completed");
+        setTimeout(() => {
+            skipPrologue();
+        }, 500);
+    } else if (cmd === "quick_boot" || cmd === "boot" || cmd === "run all" || cmd === "all") {
+        appendLog("[BOOT] Executing full foundation boot sequence...");
+        appendLog("[MEM] VRAM allocated -> Light unsealed -> Atlas compiled -> Party bound.");
+        try { playSfx("victory"); } catch(e) {}
+        skipPrologue();
+    } else {
+        appendLog(`[ERROR] Unknown foundation command: '${rawCmd}'`);
+        appendLog("Available commands: init_realm(), light.enable(), world.materialize(), bind_party()");
+    }
+}
+
+function initTempleOSAppLaunchers() {
+    const toolbar = document.getElementById("templeos-toolbar");
+    const output = document.getElementById("templeos-output");
+    if (!toolbar || !output) return;
+
+    toolbar.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const app = btn.getAttribute("data-app");
+        if (!app) return;
+
+        if (app === "flightsim") {
+            output.innerText = [
+                "==================================================================",
+                " ✈️  TEMPLEOS 3D FLIGHT SIMULATOR (Talons.HC)",
+                " Authentic Terry A. Davis 3D Vector Flight Simulation",
+                "==================================================================",
+                " [HUD DISPLAY - 640x480 VGA MATRIX]",
+                "   ALTITUDE: 4,280 FT  |  AIRSPEED: 260 KTS  |  HEADING: 042°",
+                "   PITCH: +4.2°        |  ROLL: -1.5°         |  THROTTLE: 85%",
+                "           ▲",
+                "      /----+----\\",
+                "     /  ▲  |  ▲  \\       [ MOUNTAINS DETECTED ]",
+                "    +-------------+       ▲▲▲   ▲▲▲▲   ▲▲▲",
+                "   -----------------     -----------------",
+                " Controls: Up/Down = Pitch, Left/Right = Roll, Space = Boost!",
+                " Audio: WebAudio PC Speaker synthesizer humming at 220 Hz."
+            ].join("\n");
+            try { playSfx("blessing"); } catch(e) {}
+        } else if (app === "frankenstein") {
+            output.innerText = [
+                "==================================================================",
+                " 🏰  CASTLE FRANKENSTEIN 3D (CastleFrankenstein.HC)",
+                " 16-Color VGA Raycaster Dungeon Maze",
+                "==================================================================",
+                " [RAYCASTER COMPASS: NORTH-BY-NORTHEAST]",
+                "   CORRIDOR: 4 TILES DEEP  |  WALL: BRICK SLATE  |  TORCH: ACTIVE",
+                "   +-------------------------------------------+",
+                "   |   |   |   |                   |   |   |   |",
+                "   |   |   |   |       [DOOR]      |   |   |   |",
+                "   |   |   |   |       +---+       |   |   |   |",
+                "   |   |   |   |       |   |       |   |   |   |",
+                "   |___|___|___|_______|___|_______|___|___|___|",
+                " Controls: Arrow Keys = Navigate 3D Dungeon, Space = Attack/Open!",
+                " Monster audio: Low pitched rumble active."
+            ].join("\n");
+            try { playSfx("spooky"); } catch(e) {}
+        } else if (app === "godword") {
+            const vocabulary = [
+                "BEHOLD", "COVENANT", "TABERNACLE", "CHERUBIM", "PILLAR", "PROVIDENCE",
+                "ALGORITHM", "COMPILER", "SANCTUARY", "MERCY", "GLORY", "LIGHT",
+                "GENESIS", "EXPANSE", "FIRMAMENT", "HARVEST", "WISDOM", "ROOT"
+            ];
+            const words = [];
+            for (let i = 0; i < 6; i++) {
+                words.push(vocabulary[Math.floor(Math.random() * vocabulary.length)]);
+            }
+            output.innerText += "\n\n" + [
+                `[GodWord] TSC_Entropy: 0x${Math.floor(Math.random()*0xffffff).toString(16).toUpperCase()}`,
+                `God says: "${words.join(" ")}"`,
+                `HolyC: DocPrint(doc, "GodWord: %s\\n", "${words.join(" ")}");`
+            ].join("\n");
+            output.scrollTop = output.scrollHeight;
+            try { playSfx("level_up"); } catch(e) {}
+        }
+    });
 }
 
 function skipPrologue() {

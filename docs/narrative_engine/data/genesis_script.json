@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0.0",
+  "title": "GENESIS.BOOT: The First Allocation",
+  "initial_prompt": "0x00000000 [NULL_PTR] >",
+  "stages": [
+    {
+      "stage_id": 0,
+      "name": "The Unallocated Void",
+      "command": "init_realm()",
+      "aliases": ["init_realm", "realm.init()", "boot()"],
+      "hint": "In the beginning was the Unallocated Heap. Allocate video memory to create the framebuffer: type 'init_realm()'",
+      "output_log": [
+        "[KERNEL] Initializing kernel memory manager...",
+        "[VRAM] Allocating 307,200 bytes at 0xA0000000 (640x480x8bpp)...",
+        "[CRT] Cathode ray tube pre-heating: 60.00 Hz raster sync locked."
+      ],
+      "visual_state": "wireframe_grid",
+      "visual_description": "Horizontal CRT blinding flash, followed by a faint phosphor green wireframe coordinate grid (32x32 tiles) pulsing in the abyss.",
+      "acoustic_state": "degauss_hum",
+      "acoustic_description": "Sub-bass degauss pop (180Hz -> 35Hz drop) followed by a low 60Hz transformer electrical hum at 0.05 gain.",
+      "narrative_whisper": "In the unallocated void, no screen exists. But with the first memory call, the geometry of space takes form."
+    },
+    {
+      "stage_id": 1,
+      "name": "The Genesis of Light",
+      "command": "light.enable()",
+      "aliases": ["light.enable", "light()", "render_pipeline.enable()"],
+      "hint": "Geometry is invisible without illumination. Engage the monochrome luminance matrix: type 'light.enable()'",
+      "output_log": [
+        "[RASTER] Engaging shading pipeline: Monochrome Phosphor Matrix...",
+        "[SHADING] Applying luminance weighting: Y = 0.299*R + 0.587*G + 0.114*B...",
+        "[EDGES] 1,024 vector vertices resolved. Ambient illumination: 0.85 lux."
+      ],
+      "visual_state": "wireframe_world",
+      "visual_description": "Luminous green vector wireframes trace the contours of stone altar ruins, broken pine trunks, and the bunker walls of Outpost Zero.",
+      "acoustic_state": "capacitor_charge",
+      "acoustic_description": "High-frequency capacitor charging whistle (1.2kHz sine wave sweeping to 4.8kHz over 400ms).",
+      "narrative_whisper": "Let there be luminescence. The formula pierces the gloom, separating the signal from the thermal noise."
+    },
+    {
+      "stage_id": 2,
+      "name": "Materialization of the Terrain",
+      "command": "world.materialize(\"overworld\")",
+      "aliases": ["world.materialize('overworld')", "world.materialize(overworld)", "materialize()"],
+      "hint": "Wireframes lack substance. Map the texture atlas and 16-color palette to the terrain: type 'world.materialize(\"overworld\")'",
+      "output_log": [
+        "[ATLAS] Decompressing 16x16 pixel spritesheets from ROM sector 4...",
+        "[PALETTE] Binding Sacred CGA-16 indexed color table...",
+        "[TERRAIN] Materializing: Cobblestone Altar, Weathered Cedar, Slate Shingles, Mossy Loam...",
+        "[COLLISION] Static bounding boxes committed to physics cache."
+      ],
+      "visual_state": "color_world",
+      "visual_description": "Chromatic aberration splits and settles. Phosphor wireframes dissolve into rich 16-color pixel tiles: deep midnight slate sky, damp earthen moss, weathered cedar timber, glowing amethyst vacuum tubes.",
+      "acoustic_state": "solenoid_latch",
+      "acoustic_description": "Heavy metallic relay latch click (filtered noise burst) and opening of a 4-pole low-pass resonant filter.",
+      "narrative_whisper": "The abstract formulas condense into stone, timber, and moss. Memory cells commit to silicon: reality is no longer a concept, but a landscape."
+    },
+    {
+      "stage_id": 3,
+      "name": "Harmonic Oscillation",
+      "command": "audio.synthesize(\"polyphonic_square\")",
+      "aliases": ["audio.synthesize('polyphonic_square')", "audio.synthesize()", "sound.enable()"],
+      "hint": "The world is mute. Energize the 8-bit sound chip oscillators and sync the APU clock: type 'audio.synthesize(\"polyphonic_square\")'",
+      "output_log": [
+        "[APU] Initializing audio processor: 2x Pulse/Square, 1x Triangle, 1x Noise...",
+        "[AUDIO_CTX] Sample rate: 44,100 Hz. Buffer size: 256 samples. Latency: 5.3 ms...",
+        "[SCORE] Streaming 'Hymn of the Sacred Tech' (Adagio in C Minor, 110 BPM)..."
+      ],
+      "visual_state": "color_with_music",
+      "visual_description": "Sound-reactive visual pulses: lanterns glow brighter on downbeats; subtle particle embers rise from the altar torch in rhythm with the bass oscillator.",
+      "acoustic_state": "polyphonic_arpeggio",
+      "acoustic_description": "A crisp polyphonic arpeggiated boot chord (C3 -> G3 -> C4 -> Eb4) bursts forth, transitioning into a gentle, haunting 8-bit overworld melody.",
+      "narrative_whisper": "The clock cycle begins its heartbeat. The silence of the void is broken by the sacred interval of the oscillators."
+    },
+    {
+      "stage_id": 4,
+      "name": "Binding of the Apprentices",
+      "command": "bind_party([\"Kernel-Knight\", \"SQL-Seer\"])",
+      "aliases": [
+        "bind_party(['Kernel-Knight', 'SQL-Seer'])",
+        "bind_party([\"Knight\", \"Seer\"])",
+        "bind_party(['Knight', 'Seer'])",
+        "bind_party()"
+      ],
+      "hint": "A world without consciousness cannot observe itself. Instantiate and bind the apprentice consciousness: type 'bind_party([\"Kernel-Knight\", \"SQL-Seer\"])'",
+      "output_log": [
+        "[ALLOC] Spawning Entity[0]: Kernel-Knight (PID: 1001, HP: 38, STR: 9, DEF: 8)...",
+        "[ALLOC] Spawning Entity[1]: SQL-Seer     (PID: 1002, HP: 24, INT: 10, WIS: 8)...",
+        "[BIND] Mapping keyboard interrupts: WASD / Arrows / Space / Tab...",
+        "[WORLD] NPC Abbott Posix awakening... Sentinel Guard status: ONLINE...",
+        "[SYSTEM] Genesis sequence complete. Handing control to Main Game Loop."
+      ],
+      "visual_state": "living_world",
+      "visual_description": "Columns of light beam down upon the altar platform, materializing the two heroes. Nearby, Abbott Posix blinks and looks at his pixelated hands in awe. The terminal window smoothly slides into the right-hand workspace panel (Alt+5), leaving the player in direct control of the living JRPG canvas.",
+      "acoustic_state": "level_up_jingle",
+      "acoustic_description": "Triumphant 8-bit victory flourish (rapid ascending arpeggio with bright pulse width modulation), fading into ambient overworld breeze and music.",
+      "narrative_whisper": "You stand booted upon the soil of Outpost Zero. Abbott Posix gasps: 'The terminal... it took input! You have compiled standard output back into creation!'"
+    }
+  ]
+}

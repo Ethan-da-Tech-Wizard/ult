@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "articles": [
+    {
+      "article_id": "codex_ch0_posix_paths",
+      "chapter_id": 0,
+      "title": "POSIX Environment Variables & Search Path Hierarchy",
+      "tags": ["ch0", "cli", "path", "terminal", "bash", "posix"],
+      "referenced_facts": ["FACT_GOLDEN_YEAR", "FACT_LOCKDOWN_YEAR"],
+      "summary": "Explains how the operating system resolves binary execution through the PATH environment variable.",
+      "mathematical_or_system_foundation": "Execution Resolution Function: Resolve(cmd) = first_match({dir + '/' + cmd | dir in PATH, is_executable(dir + '/' + cmd)})",
+      "historical_lore": "Prior to the 2041 Lockdown, standard paths (/bin, /usr/bin, /usr/local/bin) were inherited naturally by all child processes. Veridicus's lockdown scripts intentionally stripped these variables to disable unsanctioned compilers."
+    },
+    {
+      "article_id": "codex_ch1_ocr_binarization",
+      "chapter_id": 1,
+      "title": "Luminance Weighting & Binary Matrix Thresholding",
+      "tags": ["ch1", "ocr", "matrix", "image", "filter"],
+      "referenced_facts": ["FACT_GOLDEN_YEAR"],
+      "summary": "Describes how damaged analog parchment and microfilm are digitized into unambiguous binary matrices.",
+      "mathematical_or_system_foundation": "Y = 0.299*R + 0.587*G + 0.114*B; Binarize(Y, T) = 255 if Y > T else 0",
+      "historical_lore": "The Alexandria Library houses centuries of algorithmic scrolls. When the irrigation canals overflowed during the crisis, binarization algorithms allowed apprentices to recover the text before mold destroyed the paper."
+    },
+    {
+      "article_id": "codex_ch8_scaled_attention",
+      "chapter_id": 8,
+      "title": "Scaled Dot-Product Self-Attention Foundations",
+      "tags": ["ch8", "attention", "transformer", "weights", "math"],
+      "referenced_facts": ["FACT_GOLDEN_YEAR"],
+      "summary": "Formulates how tokens compute pairwise affinity matrices across Query, Key, and Value projections.",
+      "mathematical_or_system_foundation": "Attention(Q, K, V) = softmax(Q * K^T / sqrt(d_k)) * V",
+      "historical_lore": "The Valley of Attention was constructed in 2017 following the seminal publication by Vaswani et al. In this valley, every monument attends to every other monument, creating a harmonic resonance of contextual meaning."
+    },
+    {
+      "article_id": "codex_ch14_lora_adapters",
+      "chapter_id": 14,
+      "title": "Low-Rank Adaptation (LoRA) Matrix Factorization",
+      "tags": ["ch14", "lora", "finetune", "peft", "low_rank"],
+      "referenced_facts": ["FACT_GOLDEN_YEAR", "FACT_LOCKDOWN_YEAR"],
+      "summary": "Explains how billions of frozen parameters can be adapted using low-rank intrinsic rank matrices A and B.",
+      "mathematical_or_system_foundation": "W = W_0 + Delta_W = W_0 + (alpha / r) * (B * A) where B in R^(d x r), A in R^(r x k), r << min(d, k)",
+      "historical_lore": "When the Sovereignty restricted access to cluster supercomputers, underground pilgrims designed LoRA adapters to train specialized models using consumer laptops and old graphics cards."
+    },
+    {
+      "article_id": "codex_ch21_templeos_holyc",
+      "chapter_id": 21,
+      "title": "Bare-Metal HolyC & Ring-0 Divine Architecture",
+      "tags": ["ch21", "templeos", "holyc", "serial", "bare_metal"],
+      "referenced_facts": ["FACT_WORLD_ALTAR", "FACT_SERIAL_HOLYC_CHECKSUM"],
+      "summary": "Details the unique architectural principles of TempleOS: single address space, no user-mode restrictions, and immediate JIT execution.",
+      "mathematical_or_system_foundation": "Flat 64-bit Virtual Address Space = Physical Memory (Identity Mapped, Ring 0). JIT compilation translates ASCII HolyC to x86_64 opcodes directly into heap memory.",
+      "historical_lore": "Terry Davis created TempleOS as a pure temple to computing—free of networking, file security, or corporate bloat. The World Altar uses this pure operating system because its lack of abstractions leaves no place for the Sovereignty's spyware to hide."
+    }
+  ]
+}
