@@ -30,6 +30,7 @@ if [ "${MODE}" = "test" ] || [ "${MODE}" = "--test" ]; then
     node tests/test_shell_client_token.js
     node tests/test_patrol_diagnostic.js
     node tests/test_holyc_interpreter.js
+    node tests/test_game_readiness.js
     echo "=================================================================="
     echo "✅ All The Sacred Tech test suites passed cleanly!"
     echo "=================================================================="
