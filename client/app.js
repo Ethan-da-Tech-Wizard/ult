@@ -846,8 +846,8 @@ function expandMapGrid(mapId, baseGrid) {
         }
     }
     
-    // Map 0: the dark starting cabin; the glowing rock (altar tile 4) at (6,4) starts the tutorial and the
-    // portal (6) at (7,10) is the exit.
+    // Map 0: Outpost Zero starting cabin; includes interactive DOOM Arcade Cabinet (tile 2) at (9,3),
+    // glowing tutorial altar (tile 4) at (6,4), and exit portal (tile 6) at (7,10).
     // 2. Define Map 0 (Starting Cabin Room)
     MAP_GRIDS[0] = [
         [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
@@ -6065,9 +6065,7 @@ function loseCombat() {
 }
 
 // Respawn point: the Shrine of Terry at (2,7) if that tile is open on the current map, otherwise the
-// nearest open tile by Manhattan distance (generated maps cannot guarantee tile (2,7)).
-// Shrine of Terry is at (2,7) on map 0, but generated maps don't guarantee
-// that tile is open — fall back to the nearest walkable, NPC-free tile.
+// nearest open walkable tile by Manhattan distance (generated/dungeon maps fall back gracefully).
 function getRespawnPoint() {
     const grid = MAP_GRIDS[getMapForChapter(player.currentChapter)] || MAP_GRIDS[0];
     const isOpen = (x, y) => {
