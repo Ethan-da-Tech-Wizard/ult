@@ -31,6 +31,32 @@
 - **WebAudio Chiptune Engine:** Zero external audio sample files. All background tracks, fanfares, and sound effects are generated in real-time via Web Audio API oscillators (square wave, triangle wave, and white noise bursts).
 - **Pixel-Perfect Canvas 2D:** Internal integer coordinate buffer with `image-rendering: pixelated` scaling. Zero subpixel float jitter.
 
+### 4. In-Game 3D DOOM Arcade Cabinet (1993 id Software)
+- Located at coordinate `(9, 3)` in Outpost Zero.
+- Full 320x200 software raycasting engine with textured E1M1 walls, sliding blast doors, shotgun/pistol weapon cycling, explosive toxic barrels, demon imps, and reactive status bar HUD.
+- Features dedicated unhijacked escape controls (`ESC` or `[◀ Leave Arcade]`) returning the player cleanly to town.
+
+### 5. Authentic TempleOS V5.03 & 3D Flight Simulator (Talons.HC)
+- Dedicated 640x480 16-color VGA desktop (`client/templeos.html`) and in-engine workspace tab (Alt+7).
+- Live HolyC single-pass JIT compiler, 3D vector mountain wireframe flight simulator, and GodWord oracle.
+- **4-Step Fullscreen Safety Confirmation Gate & 4-Key Emergency Escape Chord:**
+  - Before entering fullscreen hardware capture, players pass through a 4-step wizard and confirm they have logged the universal emergency escape chord:
+    $$\mathbf{Ctrl + Alt + Shift + Esc} \quad \text{or} \quad \mathbf{Ctrl + Alt + Shift + Q}$$
+  - Zero key collision with TempleOS hotkeys (`F1-F12`, `ESC`, `Ctrl+Alt+C`).
+
+### 6. In-Browser Pixel Art Sprite Studio & Archetype Synthesis
+- Accessible anytime via **Alt+0** or the top navigation bar.
+- 32x32 canvas, DawnBringer 32 (DB32) harmonized palette, procedural archetype randomizer, 4-direction walk cycle synthesis, and live injection into active party heroes.
+
+---
+
+## 📚 Technical Documentation & Manuals
+
+- [Visual Playbook & Walkthrough](docs/VISUAL_PLAYBOOK.md) — Comprehensive visual system verification and reproduction guide.
+- [TempleOS Emulation & Licensing Architecture](docs/TEMPLEOS_EMULATION.md) — Ring-0 memory model, QEMU/Aiwnios tooling, and open-source licensing matrix.
+- [Pixel Art Sprite Engine & Studio Guide](docs/SPRITE_ENGINE.md) — DB32 palette, archetype synthesis, and walk-cycle rasterization.
+- [Asset Credits & Intellectual Property](docs/ASSET_CREDITS.md) — Licensing provenance and public domain declarations.
+
 ---
 
 ## 🛡️ Sovereign Sandbox & Service Control
