@@ -202,17 +202,21 @@
                             <span class="doom-title-main">DOOM (1993)</span>
                             <span class="doom-title-sub">OUTPOST ZERO RETRO ARCADE</span>
                         </div>
-                        <div class="doom-arcade-hint">ESC to Exit</div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <a href="doom_real.html" target="_blank" id="doom-standalone-btn" class="doom-standalone-btn" title="Open Authentic DOOM in Fullscreen Tab">🖥️ Fullscreen Tab ↗</a>
+                            <div class="doom-arcade-hint">Shift+ESC to Exit</div>
+                        </div>
                     </div>
                     <div class="doom-canvas-container">
-                        <canvas id="doom-canvas" width="320" height="200"></canvas>
+                        <iframe id="doom-real-frame" src="about:blank" style="width: 100%; height: 480px; border: none; display: block;" allow="autoplay" allowfullscreen></iframe>
+                        <canvas id="doom-canvas" width="320" height="200" style="display: none;"></canvas>
                     </div>
                     <div class="doom-arcade-controls-bar">
                         <span><strong>Move:</strong> WASD / Arrows</span>
-                        <span><strong>Fire:</strong> SPACE / CTRL</span>
-                        <span><strong>Switch:</strong> 1 / 2</span>
-                        <span><strong>Door:</strong> E / SPACE</span>
-                        <span><strong>Exit:</strong> ESC or [◀ Leave]</span>
+                        <span><strong>Fire:</strong> CTRL / SPACE</span>
+                        <span><strong>Door/Use:</strong> E / SPACE</span>
+                        <span><strong>Menu:</strong> ESC</span>
+                        <span><strong>Exit Arcade:</strong> Shift+ESC or [◀ Leave]</span>
                     </div>
                 </div>
             </div>

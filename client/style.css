@@ -2325,7 +2325,7 @@ body {
 
 .doom-arcade-cabinet {
     width: 100%;
-    max-width: 680px;
+    max-width: 840px;
     background: #18181b;
     border: 3px solid #b91c1c;
     border-radius: 6px;
@@ -2333,6 +2333,26 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+}
+
+.doom-standalone-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #60a5fa;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: var(--code-font), monospace;
+    font-size: 9.5px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+
+.doom-standalone-btn:hover {
+    background: #1d4ed8;
 }
 
 .doom-arcade-header {

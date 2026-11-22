@@ -9386,7 +9386,15 @@ function openDoomArcade() {
     doomActive = true;
     const overlay = document.getElementById("doom-arcade-overlay");
     const canvas = document.getElementById("doom-canvas");
+    const frame = document.getElementById("doom-real-frame");
     if (overlay && overlay.classList) overlay.classList.remove("hidden");
+
+    if (frame) {
+        if (!frame.src || frame.src === "about:blank" || !frame.src.includes("doom_real.html")) {
+            frame.src = "doom_real.html";
+        }
+        try { frame.focus(); } catch(e) {}
+    }
 
     if (typeof DoomEngine !== "undefined") {
         if (activeDoomEngine) {
@@ -9400,13 +9408,19 @@ function openDoomArcade() {
         }
         activeDoomEngine.start();
     }
+    try { if (typeof playSfx === "function") playSfx("menu"); } catch(e) {}
+    showAutosaveIndicator("Entered Outpost Zero DOOM Arcade");
 }
 
 function closeDoomArcade() {
     doomActive = false;
     const overlay = document.getElementById("doom-arcade-overlay");
+    const frame = document.getElementById("doom-real-frame");
     if (overlay && overlay.classList) {
         overlay.classList.add("hidden");
+    }
+    if (frame) {
+        frame.src = "about:blank";
     }
     if (activeDoomEngine) {
         activeDoomEngine.destroy();
@@ -9422,6 +9436,14 @@ function closeDoomArcade() {
 window.openDoomArcade = openDoomArcade;
 window.closeDoomArcade = closeDoomArcade;
 window.isDoomActive = isDoomActive;
+
+if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("message", (event) => {
+        if (event && event.data && event.data.type === "DOOM_EXIT") {
+            closeDoomArcade();
+        }
+    });
+}
 
 // TempleOS 4-Step Safety Confirmation Wizard & Fullscreen Overlay Controller
 let currentTempleOsStep = 1;
