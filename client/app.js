@@ -9393,6 +9393,11 @@ function openDoomArcade() {
         if (!frame.src || frame.src === "about:blank" || !frame.src.includes("doom_real.html")) {
             frame.src = "doom_real.html";
         }
+        frame.onload = () => {
+            try {
+                if (frame.contentWindow) frame.contentWindow.focus();
+            } catch (e) {}
+        };
         try { frame.focus(); } catch(e) {}
     }
 
