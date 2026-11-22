@@ -1,0 +1,10 @@
+[
+  {"id": "shop_boot_town_supplies", "name": "Bootstrap Supplies", "town": "boot_town", "kind": "item",
+   "stock": [
+     {"item": "patch_kit", "price_override": null, "qty": null},
+     {"item": "sanitizer", "price_override": null, "qty": null},
+     {"item": "iron_wrench", "price_override": null, "qty": 3},
+     {"item": "padded_smock", "price_override": null, "qty": null}
+   ],
+   "buy_rate_pct": 100, "sell_rate_pct": 50, "inn_price": 15}
+]

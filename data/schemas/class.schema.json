@@ -1,0 +1,22 @@
+{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "ult/class", "type": "object",
+ "required": ["id", "name", "role", "learning_theme", "aptitude", "base", "growth", "equip", "default_row", "skills"],
+ "additionalProperties": false,
+ "properties": {
+  "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,31}$"},
+  "name": {"type": "string", "minLength": 3, "maxLength": 20},
+  "role": {"type": "string"}, "learning_theme": {"type": "string"},
+  "aptitude": {"enum": ["full", "half", "third", "none"]},
+  "base": {"type": "object", "required": ["hp","str","def","spd","int","wis","lck"], "additionalProperties": false,
+           "properties": {"hp": {"type": "integer", "minimum": 10, "maximum": 80},
+             "str": {"type": "integer", "minimum": 1, "maximum": 20}, "def": {"type": "integer", "minimum": 1, "maximum": 20},
+             "spd": {"type": "integer", "minimum": 1, "maximum": 20}, "int": {"type": "integer", "minimum": 1, "maximum": 20},
+             "wis": {"type": "integer", "minimum": 1, "maximum": 20}, "lck": {"type": "integer", "minimum": 1, "maximum": 20}}},
+  "growth": {"type": "object", "required": ["hp","str","def","spd","int","wis","lck"], "additionalProperties": false,
+           "properties": {"hp": {"type": "number", "minimum": 2, "maximum": 12},
+             "str": {"type": "number", "minimum": 0, "maximum": 1.6}, "def": {"type": "number", "minimum": 0, "maximum": 1.6},
+             "spd": {"type": "number", "minimum": 0, "maximum": 1.6}, "int": {"type": "number", "minimum": 0, "maximum": 1.6},
+             "wis": {"type": "number", "minimum": 0, "maximum": 1.6}, "lck": {"type": "number", "minimum": 0, "maximum": 1.6}}},
+  "equip": {"type": "object"},
+  "default_row": {"enum": ["front", "back"]},
+  "skills": {"type": "object"}
+ }}

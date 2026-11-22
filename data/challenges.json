@@ -1,0 +1,36 @@
+[
+  {"id": "sh_count_lines_01", "type": "shell", "tier": 1, "version": 1,
+   "title": "Count the ledger",
+   "prompt": "The ledger file {file} lies in your working directory. Print only the number of lines it contains.",
+   "params": {"file": {"gen": "choice", "values": ["ledger.txt", "scroll.log", "tally.dat"]},
+              "n_lines": {"gen": "int", "min": 7, "max": 40}},
+   "fixture": {"files": {"{file}": {"gen": "lines", "count": "{n_lines}", "template": "entry {i}"}}},
+   "limits": {"time_s": 60, "attempts": 3, "cpu_ms": 2000, "mem_mb": 64, "output_bytes": 4096, "network": false},
+   "checker": {"runner": "shell_sandbox", "mode": "stdout_equals", "expected": "{n_lines}", "trim": true,
+               "hidden_variants": 2, "forbid_regex": ["\\bcat\\s+/", "checker", "\\.\\./"]},
+   "par_chars": 14,
+   "hints": [
+     {"cost_charges": 1, "cost_level": 1, "text": "There is a classic tool for counting: words, lines, bytes."},
+     {"cost_charges": 1, "cost_level": 1, "text": "wc has a flag for lines."},
+     {"cost_charges": 2, "cost_level": 1, "text": "wc -l < FILE prints just the number."}
+   ],
+   "learning": "wc, redirection"},
+  {"id": "sql_select_where_01", "type": "sql", "tier": 1, "version": 1,
+   "title": "Which relics glow?",
+   "prompt": "Table relics(id, name, power, glows). Return the name of every relic with power above {min_power}, highest power first.",
+   "params": {"min_power": {"gen": "int", "min": 3, "max": 7}},
+   "fixture": {"schema": "CREATE TABLE relics(id INTEGER PRIMARY KEY, name TEXT, power INTEGER, glows INTEGER);",
+               "rows_gen": {"table": "relics", "count": 12, "seed_from": "cast", "columns": {"name": "word", "power": {"int": [1, 9]}, "glows": {"int": [0, 1]}}}},
+   "limits": {"time_s": 60, "attempts": 3, "cpu_ms": 1000, "mem_mb": 64, "output_bytes": 4096, "network": false},
+   "checker": {"runner": "sql_sandbox", "engine": "sqlite", "mode": "result_set", "ordered": true,
+               "reference": "SELECT name FROM relics WHERE power > {min_power} ORDER BY power DESC, id;",
+               "tie_break_free": true, "hidden_variants": 3, "read_only": true,
+               "forbid_regex": ["(?i)\\b(drop|delete|update|insert|attach|pragma)\\b"]},
+   "par_chars": 60,
+   "hints": [
+     {"cost_charges": 1, "cost_level": 1, "text": "You need SELECT ... FROM ... WHERE ... ORDER BY."},
+     {"cost_charges": 1, "cost_level": 1, "text": "Higher first means ORDER BY power DESC."},
+     {"cost_charges": 2, "cost_level": 1, "text": "SELECT name FROM relics WHERE power > N ORDER BY power DESC;"}
+   ],
+   "learning": "SELECT, WHERE, ORDER BY"}
+]

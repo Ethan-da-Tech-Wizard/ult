@@ -1,0 +1,26 @@
+[
+  {
+    "id": "kernel_knight",
+    "name": "Kernel-Knight",
+    "role": "tank",
+    "learning_theme": "processes, permissions, signals, syscalls",
+    "aptitude": "third",
+    "base":   {"hp": 38, "str": 9, "def": 8, "spd": 4, "int": 2, "wis": 4, "lck": 3},
+    "growth": {"hp": 8.2, "str": 0.9, "def": 0.8, "spd": 0.35, "int": 0.2, "wis": 0.45, "lck": 0.3},
+    "equip": {"weapon": ["blade", "hammer", "spear"], "body": ["heavy", "medium"], "head": ["helm"], "accessory": ["any"]},
+    "default_row": "front",
+    "skills": {"1": ["sig_guard"], "2": ["chmod_ward"], "3": ["kill_9"], "4": ["sudo_strike"]}
+  },
+  {
+    "id": "sql_seer",
+    "name": "SQL-Seer",
+    "role": "damage mage",
+    "learning_theme": "SELECT, WHERE, JOIN, GROUP BY, indexes",
+    "aptitude": "full",
+    "base":   {"hp": 24, "str": 2, "def": 2, "spd": 5, "int": 10, "wis": 8, "lck": 4},
+    "growth": {"hp": 4.6, "str": 0.2, "def": 0.25, "spd": 0.45, "int": 1.05, "wis": 0.85, "lck": 0.35},
+    "equip": {"weapon": ["staff", "dagger"], "body": ["robe"], "head": ["hood"], "accessory": ["any"]},
+    "default_row": "back",
+    "skills": {"1": ["select_spark", "where_frost"], "2": ["join_bind"], "3": ["group_surge"], "4": ["index_recall"], "5": ["window_storm"], "6": ["cte_cascade"], "7": ["trigger_curse"], "8": ["transaction_rite"]}
+  }
+]

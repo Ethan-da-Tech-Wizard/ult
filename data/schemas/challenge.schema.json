@@ -1,0 +1,19 @@
+{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "ult/challenge", "type": "object",
+ "required": ["id","type","tier","version","title","prompt","limits","checker","hints","learning"],
+ "properties": {
+  "id": {"type": "string", "pattern": "^(sh|sql|py|hc)_[a-z0-9_]+_[0-9]{2}$"},
+  "type": {"enum": ["shell","sql","program","holyc"]}, "tier": {"type": "integer", "minimum": 1, "maximum": 4},
+  "version": {"type": "integer", "minimum": 1}, "title": {"type": "string"}, "prompt": {"type": "string", "maxLength": 600},
+  "params": {"type": "object"}, "fixture": {"type": "object"},
+  "limits": {"type": "object", "required": ["time_s","attempts","cpu_ms","mem_mb","output_bytes","network"],
+     "properties": {"time_s": {"type": "integer", "minimum": 20, "maximum": 900}, "attempts": {"type": "integer", "minimum": 1, "maximum": 5},
+       "cpu_ms": {"type": "integer", "minimum": 100, "maximum": 10000}, "mem_mb": {"type": "integer", "minimum": 16, "maximum": 512},
+       "output_bytes": {"type": "integer", "minimum": 256, "maximum": 65536}, "network": {"enum": [false]}}},
+  "checker": {"type": "object", "required": ["runner","mode","hidden_variants"],
+     "properties": {"runner": {"enum": ["shell_sandbox","sql_sandbox","program_sandbox","holyc_sandbox"]},
+       "mode": {"enum": ["stdout_equals","result_set","unit_tests","state_diff"]}, "hidden_variants": {"type": "integer", "minimum": 1, "maximum": 10}}},
+  "par_chars": {"type": "integer", "minimum": 1},
+  "hints": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "object", "required": ["cost_charges","cost_level","text"],
+     "properties": {"cost_charges": {"type": "integer", "minimum": 1, "maximum": 3}, "cost_level": {"type": "integer", "minimum": 1, "maximum": 8}, "text": {"type": "string"}}}},
+  "learning": {"type": "string"}
+ }}

@@ -1,0 +1,98 @@
+[
+ {
+  "id": "patch_kit",
+  "name": "Patch Kit",
+  "type": "consumable",
+  "price": 20,
+  "sell": 10,
+  "battle_use": true,
+  "effect": {
+   "kind": "heal_hp",
+   "amount": 30,
+   "target": "ally_one"
+  },
+  "desc": "Restores 30 HP."
+ },
+ {
+  "id": "hotfix",
+  "name": "Hotfix",
+  "type": "consumable",
+  "price": 90,
+  "sell": 45,
+  "battle_use": true,
+  "effect": {
+   "kind": "heal_hp",
+   "amount": 120,
+   "target": "ally_one"
+  },
+  "desc": "Restores 120 HP."
+ },
+ {
+  "id": "sanitizer",
+  "name": "Sanitizer",
+  "type": "consumable",
+  "price": 30,
+  "sell": 15,
+  "battle_use": true,
+  "effect": {
+   "kind": "cure_status",
+   "statuses": [
+    "poison",
+    "blind"
+   ],
+   "target": "ally_one"
+  },
+  "desc": "Cures poison and blind."
+ },
+ {
+  "id": "cache_flush",
+  "name": "Cache Flush",
+  "type": "consumable",
+  "price": 120,
+  "sell": 60,
+  "battle_use": true,
+  "effect": {
+   "kind": "restore_charge",
+   "spell_level": 1,
+   "amount": 1,
+   "target": "ally_one"
+  },
+  "desc": "Restores 1 level-1 charge."
+ },
+ {
+  "id": "iron_wrench",
+  "name": "Iron Wrench",
+  "type": "weapon",
+  "price": 80,
+  "sell": 40,
+  "weapon_class": "hammer",
+  "stats": {
+   "atk": 8,
+   "acc": 5,
+   "crit": 4,
+   "hits": 1
+  },
+  "equip_classes": [
+   "kernel_knight"
+  ],
+  "desc": "Turns bolts and heads."
+ },
+ {
+  "id": "padded_smock",
+  "name": "Padded Smock",
+  "type": "armor",
+  "slot": "body",
+  "armor_class": "medium",
+  "price": 60,
+  "sell": 30,
+  "stats": {
+   "def": 3,
+   "eva": 0
+  },
+  "equip_classes": [
+   "kernel_knight",
+   "sql_seer"
+  ],
+  "desc": "Soft, stained, oddly comforting."
+ }
+]

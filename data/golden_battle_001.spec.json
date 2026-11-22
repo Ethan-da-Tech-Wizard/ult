@@ -1,0 +1,16 @@
+{
+  "id": "golden_battle_001",
+  "seed": 20261121,
+  "party": [
+    {"name": "Ada", "class": "kernel_knight", "level": 5, "row": "front",
+     "equip": {"atk": 8, "acc": 5, "crit": 4, "def": 3, "eva": 0}},
+    {"name": "Quill", "class": "sql_seer", "level": 5, "row": "back",
+     "equip": {"atk": 3, "acc": 2, "crit": 2, "def": 3, "eva": 0, "ranged": true},
+     "charges": {"1": 3, "2": 2}}
+  ],
+  "enemies": ["cache_mite", "cache_mite", "zombie_process"],
+  "script": {
+    "Ada": [{"do": "fight", "target": 0}],
+    "Quill": [{"do": "skill", "skill": "select_spark", "target": 2, "q": 100}, {"do": "fight", "target": 1}]
+  }
+}

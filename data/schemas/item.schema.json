@@ -1,0 +1,10 @@
+{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "ult/item", "type": "object",
+ "required": ["id","name","type","price","sell","desc"],
+ "properties": {
+  "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,31}$"}, "name": {"type": "string", "maxLength": 20},
+  "type": {"enum": ["consumable","weapon","armor","accessory","key"]},
+  "price": {"type": "integer", "minimum": 0, "maximum": 99999}, "sell": {"type": "integer", "minimum": 0, "maximum": 99999},
+  "slot": {"enum": ["body","head","accessory"]},
+  "stats": {"type": "object"}, "effect": {"type": "object"}, "equip_classes": {"type": "array", "items": {"type": "string"}},
+  "battle_use": {"type": "boolean"}, "desc": {"type": "string", "maxLength": 80}
+ }}

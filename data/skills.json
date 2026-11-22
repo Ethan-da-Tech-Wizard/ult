@@ -1,0 +1,94 @@
+[
+ {
+  "id": "select_spark",
+  "name": "SELECT Spark",
+  "spell_level": 1,
+  "kind": "damage",
+  "element": "spark",
+  "target": "enemy_one",
+  "power": 12,
+  "status": null,
+  "challenge": {
+   "type": "sql",
+   "tier": 1,
+   "pool": [
+    "sql_select_where_01"
+   ]
+  },
+  "desc": "Query the arcane table; a bolt of data leaps out."
+ },
+ {
+  "id": "where_frost",
+  "name": "WHERE Frost",
+  "spell_level": 1,
+  "kind": "damage",
+  "element": "cold",
+  "target": "enemy_one",
+  "power": 10,
+  "status": {
+   "id": "slow",
+   "chance_pct": 40,
+   "turns": 3
+  },
+  "challenge": {
+   "type": "sql",
+   "tier": 1,
+   "pool": [
+    "sql_select_where_01"
+   ]
+  },
+  "desc": "A filter so strict it freezes the target's clock."
+ },
+ {
+  "id": "sig_guard",
+  "name": "SIGSTOP Guard",
+  "spell_level": 1,
+  "kind": "buff",
+  "element": "none",
+  "target": "ally_one",
+  "power": 0,
+  "status": {
+   "id": "guard",
+   "chance_pct": 100,
+   "turns": 3
+  },
+  "challenge": {
+   "type": "shell",
+   "tier": 1,
+   "pool": [
+    "sh_count_lines_01"
+   ]
+  },
+  "desc": "Pause incoming harm: DEF x1.5 for 3 rounds."
+ },
+ {
+  "id": "stale_handle",
+  "name": "Stale Handle",
+  "spell_level": 1,
+  "kind": "damage",
+  "element": "null",
+  "target": "enemy_one",
+  "power": 6,
+  "status": {
+   "id": "silence",
+   "chance_pct": 25,
+   "turns": 2
+  },
+  "challenge": null,
+  "monster_only": true,
+  "desc": "A dead reference grabs at you."
+ },
+ {
+  "id": "overflow_jab",
+  "name": "Overflow Jab",
+  "spell_level": 1,
+  "kind": "damage",
+  "element": "none",
+  "target": "enemy_one",
+  "power": 8,
+  "status": null,
+  "challenge": null,
+  "monster_only": true,
+  "desc": "Too much, too fast, in the wrong buffer."
+ }
+]

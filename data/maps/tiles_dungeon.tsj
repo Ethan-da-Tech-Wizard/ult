@@ -1,0 +1,8 @@
+{"type": "tileset", "version": "1.10", "name": "tiles_dungeon", "tilewidth": 16, "tileheight": 16,
+ "tilecount": 4, "columns": 4, "image": "tiles_dungeon.png", "imagewidth": 64, "imageheight": 16,
+ "tiles": [
+  {"id": 0, "properties": [{"name": "name", "type": "string", "value": "wall"}]},
+  {"id": 1, "properties": [{"name": "name", "type": "string", "value": "floor"}]},
+  {"id": 2, "properties": [{"name": "name", "type": "string", "value": "stairs_out"}]},
+  {"id": 3, "properties": [{"name": "name", "type": "string", "value": "blocked"}, {"name": "solid", "type": "bool", "value": true}]}
+ ]}

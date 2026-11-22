@@ -1,0 +1,34 @@
+== round 1
+order: Cache Mite#0(7), Cache Mite#1(7), Ada(6), Quill(6), Zombie Process#2(3)
+Cache Mite#0 ATTACK -> Quill 2 (hp 40/42)
+Cache Mite#1 ATTACK -> Ada MISS (hit%=79)
+Ada FIGHT -> Cache Mite#0 17 (hp 1/18)
+Quill SELECT Spark(q=100) -> Zombie Process#2 14 (hp 28/42)
+Zombie Process#2 ATTACK -> Ada 6 (hp 64/70)
+== round 2
+order: Quill(7), Cache Mite#0(7), Cache Mite#1(6), Ada(5), Zombie Process#2(3)
+Quill FIGHT -> Cache Mite#1 4 (hp 14/18)
+Cache Mite#0 ATTACK -> Quill MISS (hit%=78)
+Cache Mite#1 ATTACK -> Quill 2 (hp 38/42)
+Ada FIGHT -> Cache Mite#0 MISS (hit%=80)
+Zombie Process#2 ATTACK -> Ada 5 (hp 59/70)
+== round 3
+order: Quill(7), Cache Mite#0(6), Cache Mite#1(6), Ada(5), Zombie Process#2(3)
+Quill SELECT Spark(q=100) -> Zombie Process#2 15 (hp 13/42)
+Cache Mite#0 ATTACK -> Ada 1 (hp 58/70)
+Cache Mite#1 ATTACK -> Ada 1 (hp 57/70)
+Ada FIGHT -> Cache Mite#0 MISS (hit%=80)
+Zombie Process#2 stale_handle -> Quill 5 (hp 33/42)
+== round 4
+order: Quill(7), Cache Mite#0(7), Ada(6), Cache Mite#1(6), Zombie Process#2(3)
+Quill FIGHT -> Cache Mite#1 MISS (hit%=77)
+Cache Mite#0 ATTACK CRIT -> Ada 9 (hp 48/70)
+Ada FIGHT -> Cache Mite#0 16 (hp 0/18) KO
+Cache Mite#1 ATTACK -> Quill 2 (hp 31/42)
+Zombie Process#2 ATTACK -> Quill 4 (hp 27/42)
+== round 5
+order: Quill(7), Cache Mite#1(7), Ada(6), Zombie Process#2(3)
+Quill SELECT Spark(q=100) -> Zombie Process#2 13 (hp 0/42) KO
+Cache Mite#1 ATTACK -> Quill 2 (hp 25/42)
+Ada FIGHT -> Cache Mite#1 16 (hp 0/18) KO
+{"winner": "party", "rounds": 5, "rng_calls": 101, "rng_state": 324814506, "xp_each": 15, "gold": 24, "hp": {"Ada": 48, "Quill": 25}}

@@ -1,0 +1,21 @@
+{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "ult/monster", "type": "object",
+ "required": ["id","name","family","hp","atk","def","spd","int","wis","acc","eva","xp","gold","elements","actions","boss","can_run_from"],
+ "properties": {
+  "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,31}$"},
+  "name": {"type": "string", "minLength": 2, "maxLength": 20},
+  "family": {"enum": ["vermin","undead","imp","construct","beast","daemon","boss"]},
+  "zone_levels": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1, "maximum": 50}},
+  "hp": {"type": "integer", "minimum": 1, "maximum": 99999}, "atk": {"type": "integer", "minimum": 0, "maximum": 999},
+  "def": {"type": "integer", "minimum": 0, "maximum": 999}, "spd": {"type": "integer", "minimum": 1, "maximum": 99},
+  "int": {"type": "integer", "minimum": 0, "maximum": 999}, "wis": {"type": "integer", "minimum": 0, "maximum": 999},
+  "acc": {"type": "integer", "minimum": 0, "maximum": 99}, "eva": {"type": "integer", "minimum": 0, "maximum": 99},
+  "crit": {"type": "integer", "minimum": 0, "maximum": 50},
+  "xp": {"type": "integer", "minimum": 0}, "gold": {"type": "integer", "minimum": 0},
+  "elements": {"type": "object"},
+  "status_immune": {"type": "array", "items": {"enum": ["poison","sleep","silence","slow","blind","haste","guard"]}},
+  "actions": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["kind","weight"],
+      "properties": {"kind": {"enum": ["attack","skill"]}, "weight": {"type": "integer", "minimum": 1, "maximum": 20}, "skill": {"type": "string"}}}},
+  "drops": {"type": "array", "items": {"type": "object", "required": ["item","chance_pct"],
+      "properties": {"item": {"type": "string"}, "chance_pct": {"type": "integer", "minimum": 1, "maximum": 100}}}},
+  "sprite": {"type": "string"}, "boss": {"type": "boolean"}, "can_run_from": {"type": "boolean"}
+ }}

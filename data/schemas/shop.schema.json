@@ -1,0 +1,10 @@
+{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "ult/shop", "type": "object",
+ "required": ["id","name","town","kind","stock","buy_rate_pct","sell_rate_pct"],
+ "properties": {
+  "id": {"type": "string", "pattern": "^shop_[a-z0-9_]+$"}, "name": {"type": "string"}, "town": {"type": "string"},
+  "kind": {"enum": ["item","weapon","armor","inn","magic"]},
+  "stock": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["item"],
+      "properties": {"item": {"type": "string"}, "price_override": {"type": ["integer","null"], "minimum": 0}, "qty": {"type": ["integer","null"], "minimum": 1}}}},
+  "buy_rate_pct": {"type": "integer", "minimum": 50, "maximum": 200}, "sell_rate_pct": {"type": "integer", "minimum": 0, "maximum": 100},
+  "inn_price": {"type": "integer", "minimum": 0}
+ }}
