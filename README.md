@@ -11,6 +11,23 @@
 
 ---
 
+## ⚡ Quickstart: 1-Click Launch & Auto-Shutdown
+
+> Complete instructions and controls reference: **[HOW_TO_PLAY.md](HOW_TO_PLAY.md)**
+
+### Option A: Double-Click (macOS)
+Double-click **`Play_The_Sacred_Tech.command`** in Finder. It launches the local server, opens your browser to `http://127.0.0.1:8000`, and cleanly shuts down the server as soon as you close the terminal window or press `Ctrl + C`.
+
+### Option B: From the Terminal
+```bash
+./play.sh
+```
+- Starts the game server.
+- Opens your default browser automatically.
+- Press **`Ctrl + C`** when done; the server shuts down cleanly and frees the port.
+
+---
+
 ## 🗡️ Features & Game Mechanics
 
 ### 1. Authentic 8-Bit Turn-Based Combat (NES-Style)
