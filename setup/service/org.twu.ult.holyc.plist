@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.twu.ult.holyc</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/ult/bin/holyc_runner</string>
+        <string>--listen</string>
+        <string>127.0.0.1:7421</string>
+    </array>
+
+    <!-- Default OFF: requires explicit enable -->
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+        <!-- Stop relaunching if STOP latch exists in ~/.ult/STOP -->
+        <key>PathState</key>
+        <dict>
+            <key>~/.ult/STOP</key>
+            <false/>
+        </dict>
+    </dict>
+
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <!-- Resource caps -->
+    <key>HardResourceLimits</key>
+    <dict>
+        <key>NumberOfProcesses</key>
+        <integer>64</integer>
+        <key>CPU</key>
+        <integer>300</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>~/Library/Logs/ult/runner.log</string>
+    <key>StandardErrorPath</key>
+    <string>~/Library/Logs/ult/runner_err.log</string>
+</dict>
+</plist>

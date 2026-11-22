@@ -1,0 +1,46 @@
+[Unit]
+Description=ult HolyC runner (loopback-only, sandboxed)
+Documentation=https://github.com/Ethan-da-Tech-Wizard/ult
+After=network.target
+ConditionPathExists=!/var/lib/ult/STOP
+ConditionPathExists=/etc/ult/holyc.enabled
+
+[Service]
+Type=simple
+User=ult-holyc
+Group=ult-holyc
+ExecStart=/opt/ult/bin/holyc_runner --listen 127.0.0.1:7421
+WorkingDirectory=/var/lib/ult/runner
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Security hardening & strict confinement
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+PrivateDevices=yes
+
+# Network containment: loopback only
+PrivateNetwork=no
+IPAddressAllow=localhost
+IPAddressDeny=any
+
+# Resource caps
+MemoryMax=256M
+MemoryHigh=200M
+TasksMax=64
+CPUQuota=50%
+TimeoutStopSec=10
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ult-holyc-runner
+
+[Install]
+WantedBy=multi-user.target
