@@ -952,11 +952,11 @@ const NPCS = {
             ]
         },
         "9,3": {
-            name: "DOOM Arcade Cabinet",
+            name: "Outpost Zero Arcade Cabinet",
             sprite: "🕹️",
-            dialogue: "An ancient cathode-ray arcade cabinet stands in Outpost Zero, humming with 1993 id Software demon-slaying energy. A glowing neon marquee reads: 'DOOM // KNEE-DEEP IN OUTPOST ZERO'. Coin slot reads: FREE PLAY.",
+            dialogue: "An ancient cathode-ray arcade cabinet stands in Outpost Zero, humming with 1993 demon-slaying raycasting energy. A glowing neon marquee reads: 'OUTPOST ZERO ARCADE // KNEE-DEEP IN SOURCE CODE'. Coin slot reads: FREE PLAY.",
             options: [
-                { text: "🕹️ Insert Token & Play DOOM", action: () => openDoomArcade() },
+                { text: "🕹️ Insert Token & Play Outpost Zero Arcade", action: () => openDoomArcade() },
                 { text: "Examine Cabinet Marquee", reply: "Classic raycasted 3D corridors rendered in HTML5 canvas! Textured E1M1 hangar walls, sliding blast doors, shotgun blasts, explosive toxic barrels, zombiemen, and imps." },
                 { text: "Controls Guide", reply: "WASD / Arrow keys to Move & Turn. SPACE or CTRL to Fire. 1 and 2 to Switch Weapon (Pistol / Shotgun). E or SPACE to Open Doors. Press ESC or click [◀ Leave Arcade] to return to Outpost Zero anytime." }
             ]
