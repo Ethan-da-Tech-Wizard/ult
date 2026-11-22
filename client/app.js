@@ -8627,6 +8627,35 @@ if (closeRequirementsBtn) {
     });
 }
 
+const prologueNextBtn = document.getElementById("prologue-next-btn");
+if (prologueNextBtn) {
+    prologueNextBtn.addEventListener("click", () => {
+        advancePrologue();
+    });
+}
+
+const prologueBox = document.getElementById("prologue-dialog-box");
+if (prologueBox) {
+    prologueBox.addEventListener("click", () => {
+        advancePrologue();
+    });
+}
+
+const prologueSkipBtn = document.getElementById("prologue-skip-btn");
+if (prologueSkipBtn) {
+    prologueSkipBtn.addEventListener("click", () => {
+        skipPrologue();
+    });
+}
+
+const prologueHolycBtn = document.getElementById("prologue-holyc-btn");
+if (prologueHolycBtn) {
+    prologueHolycBtn.addEventListener("click", () => {
+        skipPrologue();
+        activateWorkspaceTab("templeos");
+    });
+}
+
 const prologueReqBtn = document.getElementById("prologue-requirements-btn");
 if (prologueReqBtn) {
     prologueReqBtn.addEventListener("click", () => {
@@ -8873,13 +8902,22 @@ function showPrologueStep() {
     }
 }
 
-// Enter/Space advances the prologue; after the last line it opens the terminal tab where chapter 0 starts.
+function skipPrologue() {
+    const overlay = document.getElementById("prologue-overlay");
+    if (overlay) overlay.classList.add("hidden");
+    screenMode = "color";
+    updateUnlockedTabs();
+    drawMap();
+    try { playBgm("overworld"); } catch(e) {}
+}
+
+// Enter/Space advances the prologue; after the last line it enters color mode and starts the game.
 function advancePrologue() {
     if (prologueIndex < PROLOGUE_DIALOGUES.length - 1) {
         prologueIndex++;
         showPrologueStep();
     } else {
-        activateWorkspaceTab("terminal");
+        skipPrologue();
     }
 }
 
@@ -8906,12 +8944,10 @@ function updateUnlockedTabs() {
         const tabName = tab.getAttribute("data-tab");
         let shouldShow = false;
 
-        if (screenMode === "dark") {
-            shouldShow = (tabName === "terminal" || tabName === "library");
+        // Always show TempleOS, Terminal, Editor, Console, and Library so user can always access HolyC
+        if (tabName === "templeos" || tabName === "terminal" || tabName === "editor" || tabName === "console" || tabName === "library") {
+            shouldShow = true;
         } else {
-            if (tabName === "terminal" || tabName === "editor" || tabName === "console" || tabName === "library") {
-                shouldShow = true;
-            }
             if (tabName === "chronicles" || tabName === "codex") {
                 shouldShow = (player.unlockedChapters.length > 1);
             }
@@ -8920,9 +8956,6 @@ function updateUnlockedTabs() {
             }
             if (tabName === "diagnostics") {
                 shouldShow = player.unlockedChapters.includes(13) || player.currentChapter >= 13;
-            }
-            if (tabName === "templeos") {
-                shouldShow = player.unlockedChapters.includes(21) || player.currentChapter >= 21;
             }
         }
 

@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TempleOS V5.03 - HolyC Divine Virtual Desktop</title>
+    <style>
+        :root {
+            --tos-black: #000000;
+            --tos-blue: #0000AA;
+            --tos-green: #00AA00;
+            --tos-cyan: #00AAAA;
+            --tos-red: #AA0000;
+            --tos-purple: #AA00AA;
+            --tos-brown: #AA5500;
+            --tos-ltgray: #AAAAAA;
+            --tos-dkgray: #555555;
+            --tos-ltblue: #5555FF;
+            --tos-ltgreen: #55FF55;
+            --tos-ltcyan: #55FFFF;
+            --tos-ltred: #FF5555;
+            --tos-ltpurple: #FF55FF;
+            --tos-yellow: #FFFF55;
+            --tos-white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--tos-blue);
+            color: var(--tos-white);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            line-height: 1.4;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            user-select: text;
+        }
+
+        /* Top Menu Bar */
+        .menu-bar {
+            background-color: var(--tos-ltgray);
+            color: var(--tos-black);
+            padding: 4px 10px;
+            display: flex;
+            gap: 15px;
+            font-weight: bold;
+            font-size: 14px;
+            border-bottom: 2px solid var(--tos-white);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .menu-item {
+            cursor: pointer;
+            padding: 2px 6px;
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: bold;
+            color: var(--tos-black);
+        }
+
+        .menu-item:hover {
+            background-color: var(--tos-blue);
+            color: var(--tos-yellow);
+        }
+
+        .menu-item.action {
+            background-color: var(--tos-blue);
+            color: var(--tos-yellow);
+            border-radius: 2px;
+        }
+
+        .menu-item.action:hover {
+            background-color: var(--tos-red);
+            color: var(--tos-white);
+        }
+
+        /* Workspace Grid */
+        .workspace {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 8px;
+            overflow: hidden;
+        }
+
+        @media (max-width: 900px) {
+            .workspace {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+        }
+
+        .window {
+            border: 2px solid var(--tos-white);
+            background-color: var(--tos-blue);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+        }
+
+        .window-header {
+            background-color: var(--tos-white);
+            color: var(--tos-blue);
+            font-weight: bold;
+            padding: 3px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .window-header .title {
+            color: var(--tos-blue);
+        }
+
+        .window-body {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+        }
+
+        /* Terminal Window */
+        #terminal-output {
+            color: var(--tos-white);
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .cmd-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #000088;
+            padding: 6px 10px;
+            border-top: 1px solid var(--tos-cyan);
+        }
+
+        .prompt {
+            color: var(--tos-yellow);
+            font-weight: bold;
+        }
+
+        #cmd-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--tos-white);
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        /* Editor Window */
+        .editor-controls {
+            padding: 6px 10px;
+            background: #000077;
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid var(--tos-cyan);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select.preset-select {
+            background: var(--tos-white);
+            color: var(--tos-blue);
+            font-family: inherit;
+            font-weight: bold;
+            padding: 3px 6px;
+            border: 1px solid var(--tos-yellow);
+        }
+
+        button.tos-btn {
+            background: var(--tos-yellow);
+            color: var(--tos-black);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border: 2px outset var(--tos-white);
+            cursor: pointer;
+        }
+
+        button.tos-btn:hover {
+            background: var(--tos-white);
+            color: var(--tos-red);
+        }
+
+        button.tos-btn:active {
+            border-style: inset;
+        }
+
+        #code-editor {
+            flex: 1;
+            background-color: var(--tos-blue);
+            color: var(--tos-yellow);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            border: none;
+            outline: none;
+            padding: 10px;
+            resize: none;
+            line-height: 1.4;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background-color: var(--tos-ltgray);
+            color: var(--tos-black);
+            padding: 3px 10px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            border-top: 2px solid var(--tos-white);
+        }
+
+        .highlight-yellow { color: var(--tos-yellow); font-weight: bold; }
+        .highlight-cyan { color: var(--tos-ltcyan); font-weight: bold; }
+        .highlight-green { color: var(--tos-ltgreen); font-weight: bold; }
+        .highlight-red { color: var(--tos-ltred); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Menu Bar -->
+    <div class="menu-bar">
+        <span style="color: var(--tos-red);">[TempleOS V5.03]</span>
+        <button class="menu-item" onclick="insertCode('Help;');">F1 Help</button>
+        <button class="menu-item" onclick="insertCode('Dir;');">F2 Dir</button>
+        <button class="menu-item" onclick="runGodWord();">F3 GodWord</button>
+        <button class="menu-item" onclick="insertCode('Type(\"::/Apps/Psalm.HC\");');">F4 Psalm</button>
+        <button class="menu-item" onclick="executeEditor();">F5 Run (JIT)</button>
+        <button class="menu-item" onclick="playChiptune();">F6 Beep/Song</button>
+        <button class="menu-item" onclick="clearTerminal();">Ctrl+Alt+C Cls</button>
+        <span style="flex: 1;"></span>
+        <a href="/" class="menu-item action" style="text-decoration: none;">&larr; Return to 8-Bit JRPG Game</a>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+        
+        <!-- Window 1: Live Interactive Terminal -->
+        <div class="window">
+            <div class="window-header">
+                <span class="title">::/Adam/TempleOS_Terminal.HC (Live Compiler Shell)</span>
+                <span style="font-size: 11px;">64-bit Cooperative Kernel</span>
+            </div>
+            <div class="window-body" id="terminal-output">
+================================================================================
+  🕊️  TEMPLEOS 64-BIT COMMODORE-STYLE FREE OPERATING SYSTEM
+  Created by Terry A. Davis (1969–2018) • Dedicated to the Public Domain
+  In-Browser HolyC Virtual Machine & JIT Execution Engine
+================================================================================
+
+Type <span class="highlight-yellow">Help;</span> for syntax, or choose a preset on the right and click <span class="highlight-yellow">[⚡ COMPILE & RUN]</span>.
+Try typing: <span class="highlight-cyan">Print("Blessings upon %s!\n", "Ethan");</span> or <span class="highlight-cyan">GodWord;</span>
+</div>
+            <div class="cmd-line">
+                <span class="prompt">HolyC&gt;</span>
+                <input type="text" id="cmd-input" placeholder="Type HolyC code here (e.g. Print(&quot;Hi\n&quot;); or GodWord;) and press Enter..." autofocus autocomplete="off">
+            </div>
+        </div>
+
+        <!-- Window 2: HolyC Source Code Editor -->
+        <div class="window">
+            <div class="window-header">
+                <span class="title">::/Home/Scratchpad.HC (HolyC Source Editor)</span>
+                <span style="font-size: 11px;">Monaco/Text JIT</span>
+            </div>
+            <div class="editor-controls">
+                <label style="color: var(--tos-white); font-weight: bold; font-size: 12px;">Preset Demo:</label>
+                <select id="preset-select" class="preset-select" onchange="loadPreset(this.value)">
+                    <option value="welcome">1. Terry's Welcome & Print</option>
+                    <option value="fib">2. Fibonacci Benchmark</option>
+                    <option value="oracle">3. GodWord Oracle</option>
+                    <option value="psalm">4. Holy Psalm Generator</option>
+                    <option value="math">5. Trigonometry & Sqrt</option>
+                    <option value="song">6. GodSong Chiptune Audio</option>
+                </select>
+                <button class="tos-btn" onclick="executeEditor();">⚡ COMPILE & RUN (F5)</button>
+                <button class="tos-btn" style="background: var(--tos-ltcyan);" onclick="clearTerminal();">Clear Terminal</button>
+            </div>
+            <textarea id="code-editor" spellcheck="false">// Welcome to HolyC on TempleOS
+U0 Main() {
+    "Greetings, Ethan! The HolyC compiler is live.\n";
+    I64 count = 5;
+    for (I64 i = 1; i <= count; i++) {
+        Print("Processing holy register: %d of %d\n", i, count);
+    }
+    Print("God's Oracle says: %s\n", GodWord());
+}
+Main();</textarea>
+        </div>
+
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <div class="status-bar">
+        <span>RAM: 512MB / 512MB (Ring 0 Single Address Space)</span>
+        <span>Resolution: 640x480 16-Color VGA Emulation</span>
+        <span>JIT Compiler: READY (Loopback Confinement)</span>
+    </div>
+
+    <!-- Interactive HolyC Engine -->
+    <script>
+        const GOD_WORDS = [
+            "sanctuary", "compassion", "radiance", "covenant", "firmament", "rejoice",
+            "tabernacle", "providence", "genesis", "sovereign", "ark", "anointed",
+            "righteous", "cherubim", "seraphim", "glory", "altar", "temple", "relic",
+            "grace", "wisdom", "liberty", "eternity", "salvation", "beacon", "shepherd",
+            "source", "matrix", "registers", "bandwidth", "cybernetics", "clarity", "zenith"
+        ];
+
+        const PRESETS = {
+            welcome: `// Welcome to HolyC on TempleOS
+U0 Main() {
+    "Greetings, Ethan! The HolyC compiler is live.\\n";
+    I64 count = 5;
+    for (I64 i = 1; i <= count; i++) {
+        Print("Processing holy register: %d of %d\\n", i, count);
+    }
+    Print("God's Oracle says: %s\\n", GodWord());
+}
+Main();`,
+            fib: `// Recursive Fibonacci Benchmark
+I64 Fib(I64 n) {
+    if (n <= 1) return n;
+    return Fib(n - 1) + Fib(n - 2);
+}
+
+U0 Benchmark() {
+    "Calculating Fibonacci sequence in HolyC...\\n";
+    for (I64 i = 0; i <= 12; i++) {
+        Print("Fib(%d) = %d\\n", i, Fib(i));
+    }
+}
+Benchmark();`,
+            oracle: `// Terry Davis Divine Random Word Oracle
+U0 Oracle() {
+    "Consulting the TempleOS divine random vocabulary...\\n";
+    for (I64 i = 1; i <= 3; i++) {
+        Print("Oracle Word [%d]: %s\\n", i, GodWord());
+    }
+}
+Oracle();`,
+            psalm: `// Divine Psalm Generation
+U0 Psalm() {
+    "The Lord is my compiler, I shall not crash.\\n";
+    "He maketh me to lie down in unfragmented memory.\\n";
+    "He leadeth me beside the clean pointers.\\n";
+    "Yea, though I walk through the valley of the segfault,\\n";
+    "I will fear no kernel panic: for Thy ring 0 is with me.\\n";
+}
+Psalm();`,
+            math: `// HolyC Math & Trigonometry
+U0 MathDemo() {
+    F64 radius = 10.5;
+    F64 area = 3.14159265 * radius * radius;
+    Print("Circle Radius: %f -> Area: %f\\n", radius, area);
+    Print("Sqrt(256) = %f\\n", Sqrt(256));
+    Print("Sin(PI / 2) = %f\\n", Sin(1.570796));
+}
+MathDemo();`,
+            song: `// GodSong Chiptune Synthesis
+U0 Song() {
+    "Playing chiptune synthesis notes on PC speaker...\\n";
+    GodSong();
+    "Glory to the Source Code.\\n";
+}
+Song();`
+        };
+
+        const terminalOutput = document.getElementById("terminal-output");
+        const cmdInput = document.getElementById("cmd-input");
+        const codeEditor = document.getElementById("code-editor");
+
+        function log(msg, colorClass) {
+            const span = document.createElement("span");
+            if (colorClass) span.className = colorClass;
+            span.textContent = msg;
+            terminalOutput.appendChild(span);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+
+        function clearTerminal() {
+            terminalOutput.innerHTML = "";
+            log("--- Screen Cleared ---\n", "highlight-yellow");
+        }
+
+        function loadPreset(key) {
+            if (PRESETS[key]) {
+                codeEditor.value = PRESETS[key];
+            }
+        }
+
+        function runGodWord() {
+            const word = GOD_WORDS[Math.floor(Math.random() * GOD_WORDS.length)];
+            log(`\nHolyC> GodWord;\n`, "highlight-yellow");
+            log(`God says: "${word}"\n`, "highlight-cyan");
+        }
+
+        // WebAudio Sound Synthesizer
+        let audioCtx = null;
+        function playChiptune() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99]; // C E G C E G
+                let startTime = audioCtx.currentTime;
+
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = "square";
+                    osc.frequency.setValueAtTime(freq, startTime + idx * 0.12);
+                    gain.gain.setValueAtTime(0.15, startTime + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + idx * 0.12 + 0.18);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime + idx * 0.12);
+                    osc.stop(startTime + idx * 0.12 + 0.2);
+                });
+                log("GodSong: Playing harmonic chiptune fanfares...\n", "highlight-green");
+            } catch(e) {
+                log(`Audio note: ${e.message}\n`, "highlight-red");
+            }
+        }
+
+        function insertCode(snippet) {
+            cmdInput.value = snippet;
+            evalHolyC(snippet);
+            cmdInput.value = "";
+        }
+
+        // HolyC Interpreter Core
+        function evalHolyC(rawCode) {
+            const trimmed = rawCode.trim();
+            if (!trimmed) return;
+
+            log(`\nHolyC> ${trimmed}\n`, "highlight-yellow");
+
+            // Help check
+            if (/^(help|\?);?$/i.test(trimmed)) {
+                log(`=== TempleOS HolyC Command Guide ===
+1. Bare String:   "Hello World\\n";
+2. Formatted:     Print("Val: %d, Str: %s\\n", 42, "Sacred");
+3. Variables:     I64 a = 10, b = 20; I64 sum = a + b;
+4. Expressions:   2 + 2 * 10;
+5. Loops:         for (I64 i = 0; i < 5; i++) { Print("i=%d\\n", i); }
+6. Functions:     I64 Sqr(I64 x) { return x * x; } Print("%d\\n", Sqr(8));
+7. Built-in:      Dir; GodWord; GodSong; Cls;
+`, "highlight-cyan");
+                return;
+            }
+
+            // Dir command
+            if (/^dir;?$/i.test(trimmed)) {
+                log(`Directory of ::/
+  ::/Home/Welcome.HC (HC source)
+  ::/Apps/Oracle.HC (HC source)
+  ::/Apps/Psalm.HC (HC source)
+  ::/Apps/FlightSim.HC (HC source)
+  ::/Kernel/KMain.HC (HC source)
+`, "highlight-cyan");
+                return;
+            }
+
+            // Type command
+            const typeMatch = trimmed.match(/^type\s*\(\s*["']([^"']+)["']\s*\);?$/i);
+            if (typeMatch) {
+                const fname = typeMatch[1];
+                if (fname.includes("Psalm")) {
+                    log(PRESETS.psalm + "\n", "highlight-cyan");
+                } else if (fname.includes("Oracle")) {
+                    log(PRESETS.oracle + "\n", "highlight-cyan");
+                } else if (fname.includes("Fibonacci")) {
+                    log(PRESETS.fib + "\n", "highlight-cyan");
+                } else {
+                    log(`=== ${fname} ===\n// Source file opened from virtual filesystem\nU0 Run() { "TempleOS V5.03 active.\\n"; }\nRun();\n`, "highlight-cyan");
+                }
+                return;
+            }
+
+            // GodWord command
+            if (/^godword(\(\))?;?$/i.test(trimmed)) {
+                runGodWord();
+                return;
+            }
+
+            // GodSong command
+            if (/^godsong(\(\))?;?$/i.test(trimmed)) {
+                playChiptune();
+                return;
+            }
+
+            // Cls command
+            if (/^(cls|clear);?$/i.test(trimmed)) {
+                clearTerminal();
+                return;
+            }
+
+            // Bare string literal: "String\n";
+            const bareMatch = trimmed.match(/^"([^"]*)"\s*;?$/);
+            if (bareMatch) {
+                const s = bareMatch[1].replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+                log(s + (s.endsWith("\n") ? "" : "\n"), "highlight-white");
+                return;
+            }
+
+            // Transform HolyC types to JS
+            let js = trimmed.replace(/\b(U0|I64|F64|U8|Bool)\s+(\*?\s*[a-zA-Z_]\w*)/g, (match, type, name) => {
+                return `let ${name.replace("*", "").trim()}`;
+            });
+
+            // Scope environment
+            const env = {
+                Print: function(fmt, ...args) {
+                    if (typeof fmt === "string") {
+                        let i = 0;
+                        const res = fmt.replace(/%(d|s|f|X|x|c)/g, (m, spec) => {
+                            if (i < args.length) {
+                                const v = args[i++];
+                                if (spec === "X") return (v >>> 0).toString(16).toUpperCase();
+                                if (spec === "x") return (v >>> 0).toString(16).toLowerCase();
+                                return String(v);
+                            }
+                            return m;
+                        }).replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+                        log(res);
+                    } else {
+                        log(String(fmt) + "\n");
+                    }
+                },
+                PutS: (s) => log(String(s) + "\n"),
+                GodWord: () => GOD_WORDS[Math.floor(Math.random() * GOD_WORDS.length)],
+                GodSong: playChiptune,
+                Sqrt: Math.sqrt,
+                Abs: Math.abs,
+                Sin: Math.sin,
+                Cos: Math.cos,
+                Rand: () => Math.random(),
+                RandI64: () => Math.floor(Math.random() * 0x7FFFFFFF)
+            };
+
+            try {
+                const argNames = Object.keys(env);
+                const argVals = Object.values(env);
+
+                let evalCode = js.trim();
+                if (evalCode.endsWith(";")) evalCode = evalCode.slice(0, -1).trim();
+
+                let fn;
+                try {
+                    fn = new Function(...argNames, `"use strict"; return (${evalCode});`);
+                } catch(e) {
+                    let depth = 0;
+                    let lastSplit = -1;
+                    for (let i = 0; i < evalCode.length; i++) {
+                        if (evalCode[i] === '{') depth++;
+                        else if (evalCode[i] === '}') { depth--; if (depth === 0) lastSplit = i; }
+                        else if (evalCode[i] === ';' && depth === 0) lastSplit = i;
+                    }
+                    if (lastSplit !== -1) {
+                        const pre = evalCode.slice(0, lastSplit + 1);
+                        const post = evalCode.slice(lastSplit + 1).trim();
+                        if (post && !post.startsWith("let") && !post.startsWith("for") && !post.startsWith("while")) {
+                            try {
+                                fn = new Function(...argNames, `"use strict"; ${pre} return (${post});`);
+                            } catch(err2) {
+                                fn = new Function(...argNames, `"use strict"; ${js}`);
+                            }
+                        } else {
+                            fn = new Function(...argNames, `"use strict"; ${js}`);
+                        }
+                    } else {
+                        fn = new Function(...argNames, `"use strict"; ${js}`);
+                    }
+                }
+
+                const result = fn(...argVals);
+                if (result !== undefined && result !== null) {
+                    log(`--> ${result}\n`, "highlight-green");
+                }
+            } catch(err) {
+                log(`HolyC JIT Error: ${err.message}\n`, "highlight-red");
+            }
+        }
+
+        function executeEditor() {
+            const code = codeEditor.value;
+            evalHolyC(code);
+        }
+
+        // Input listener
+        cmdInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                const val = cmdInput.value;
+                cmdInput.value = "";
+                evalHolyC(val);
+            }
+        });
+
+        // Global hotkeys (F5 to run, F1 for help, F3 for godword)
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "F5") {
+                e.preventDefault();
+                executeEditor();
+            } else if (e.key === "F1") {
+                e.preventDefault();
+                insertCode("Help;");
+            } else if (e.key === "F3") {
+                e.preventDefault();
+                runGodWord();
+            }
+        });
+    </script>
+</body>
+</html>

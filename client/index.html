@@ -122,17 +122,19 @@
             <div id="prologue-overlay" class="prologue-dark">
                 <div class="prologue-content" style="max-width: 600px; text-align: center;">
                     <h2 style="color: var(--accent-glow); text-shadow: 0 0 10px var(--accent-glow); margin-bottom: 20px;" id="prologue-title">The Great Lockdown</h2>
-                    <div id="prologue-dialog-box" style="border: 2px double var(--border-color); background: rgba(0,0,0,0.85); padding: 15px; margin-bottom: 20px; text-align: left; min-height: 120px; box-shadow: 0 0 15px rgba(0,255,0,0.1);">
+                    <div id="prologue-dialog-box" style="border: 2px double var(--border-color); background: rgba(0,0,0,0.85); padding: 15px; margin-bottom: 20px; text-align: left; min-height: 120px; box-shadow: 0 0 15px rgba(0,255,0,0.1); cursor: pointer;">
                         <h4 id="prologue-speaker" style="color: var(--accent-color); margin-bottom: 8px; font-size: 11px;">[Narrator]</h4>
                         <p id="prologue-dialog" style="font-size: 9px; line-height: 1.6; color: #fff; text-align: left;">Initializing environment...</p>
                     </div>
                     <p id="prologue-prompt" style="color: #4ade80; font-size: 9px; margin-bottom: 15px;" class="hidden">Click or press Space/Enter to continue...</p>
                     
-                    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
-                        <button id="prologue-next-btn" class="retro-btn" style="background: var(--border-color); color: var(--text-color); border: none; padding: 6px 12px; font-family: var(--retro-font); font-size: 8px; cursor: pointer;">Next dialogue [Space/Enter]</button>
-                        <button id="prologue-requirements-btn" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #ef4444; padding: 4px 8px; font-family: var(--retro-font); font-size: 8px; cursor: pointer; text-shadow: 0 0 3px #ef4444; outline: none; transition: background 0.2s;">
-                            ⚠️ Requirements Guide
-                        </button>
+                    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <button id="prologue-next-btn" class="retro-btn" style="background: var(--border-color); color: var(--text-color); border: none; padding: 8px 14px; font-family: var(--retro-font); font-size: 8px; cursor: pointer;">Next Dialogue [Space/Enter]</button>
+                        <button id="prologue-skip-btn" class="retro-btn" style="background: #16a34a; color: #ffffff; border: none; padding: 8px 14px; font-family: var(--retro-font); font-size: 8px; cursor: pointer;">▶ Enter Game (Skip Intro)</button>
+                        <button id="prologue-holyc-btn" class="retro-btn" style="background: #4338ca; color: #ffffff; border: none; padding: 8px 14px; font-family: var(--retro-font); font-size: 8px; cursor: pointer;">🕊️ Open HolyC / TempleOS</button>
+                    </div>
+                    <div>
+                        <a href="templeos.html" style="color: #a5b4fc; font-family: var(--code-font); font-size: 11px; text-decoration: underline;">Or click here to open Standalone TempleOS & HolyC Desktop directly &rarr;</a>
                     </div>
                 </div>
             </div>
