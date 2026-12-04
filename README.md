@@ -1,9 +1,18 @@
-# The Sacred Tech
+# The Sacred Tech (`ult`)
+
+[![CI](https://github.com/Ethan-da-Tech-Wizard/ult/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/ult/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20Third--Party%20Requests-brightgreen.svg)](#security-model)
 
 An educational browser JRPG that uses programming challenges, shell commands, SQL, and systems concepts as progression mechanics.
 
-**Status:** Educational game prototype  
-**Built with:** Python, FastAPI, browser JavaScript
+<p align="center">
+  <img src="docs/assets/ult-live-gameplay.png" alt="The Sacred Tech (ult) — Live browser JRPG gameplay and integrated coding workbench" width="880">
+</p>
+<p align="center"><em>Real live capture of Alexandria Library (Chapter 1) running locally on <code>127.0.0.1</code> — pixel-art JRPG tilemap on the left, integrated Editor/Console/Codex/Bookshelf workbench on the right.</em></p>
+
+**Status:** Verified local browser JRPG (45/45 automated Python & Node.js checks passing)  
+**Built with:** Python, FastAPI, browser JavaScript (zero third-party network requests)
 
 [Project guide](docs/PROJECT_GUIDE.md) · [Every file explained](docs/FILE_GUIDE.md) · [Licenses and dependencies](docs/LICENSE_REVIEW.md)
 
@@ -68,14 +77,10 @@ for t in tests/test_*.js; do node "$t"; done
 
 The test suite requires only the Python standard library and Node.js (no external network or database dependencies). The CI workflow executes the complete matrix on Ubuntu and macOS across Python 3.10–3.13 and Node 24 (`.github/workflows/ci.yml`).
 
-### Visual Diagnostics Walkthrough
+### Live Screenshot & Test Verification
 
 <p align="center">
-  <img src="docs/assets/ult_mesh_server_execution.svg" alt="Zeus Assistant Server Runtime" width="860">
-</p>
-
-<p align="center">
-  <img src="docs/assets/ult_task_coordinator.svg" alt="Autonomous Task Coordinator & Execution" width="860">
+  <img src="docs/assets/ult-live-gameplay.png" alt="The Sacred Tech (ult) — Live browser JRPG gameplay and integrated coding workbench" width="860">
 </p>
 
 ```text
