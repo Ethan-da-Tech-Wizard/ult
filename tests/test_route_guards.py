@@ -4,6 +4,8 @@ Uses the same stand-in fastapi modules as tests/test_shell_guard.py when the rea
 (the stub is reused by importing that module); with real fastapi the handlers are plain functions too.
 Run: python3 tests/test_route_guards.py
 """
+import asyncio
+import json
 import os
 import sys
 import types
@@ -66,6 +68,34 @@ class RouteGuards(unittest.TestCase):
                 CALLS["compile_code"](req(origin="http://127.0.0.1:8000"))
         self.assertEqual(ctx.exception.status_code, 503)
         self.assertIn("ULT_ALLOW_HOST_EXEC", ctx.exception.detail)
+
+    def test_security_headers_middleware_sets_defensive_headers(self):
+        sent = []
+
+        async def inner_app(scope, receive, send):
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b"ok"})
+
+        async def fake_receive():
+            return {"type": "http.request", "body": b""}
+
+        async def fake_send(message):
+            sent.append(message)
+
+        mw = main.SecurityHeadersMiddleware(inner_app)
+        asyncio.run(mw({"type": "http"}, fake_receive, fake_send))
+
+        headers = {k.lower(): v.decode("ascii") for k, v in sent[0]["headers"]}
+        self.assertEqual(headers.get(b"x-content-type-options"), "nosniff")
+        self.assertEqual(headers.get(b"x-frame-options"), "DENY")
+        self.assertEqual(headers.get(b"referrer-policy"), "no-referrer")
+        csp = headers.get(b"content-security-policy", "")
+        self.assertIn("default-src 'self'", csp)
+        self.assertIn("object-src 'none'", csp)
+        self.assertNotIn("'unsafe-eval'", csp)
+        tauri_conf = os.path.join(HERE, "..", "client", "src-tauri", "tauri.conf.json")
+        with open(tauri_conf, encoding="utf-8") as f:
+            self.assertEqual(csp, json.load(f)["tauri"]["security"]["csp"])
 
 
 if __name__ == "__main__":
